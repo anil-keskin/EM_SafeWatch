@@ -23,3 +23,5 @@ next-env.d.ts
 # yerel arac klasorleri
 .wrangler/
 .swa/
+.firebase/
+.firebaserc.local
