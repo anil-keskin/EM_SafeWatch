@@ -19,3 +19,7 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 .api-static-hidden
+
+# yerel arac klasorleri
+.wrangler/
+.swa/
