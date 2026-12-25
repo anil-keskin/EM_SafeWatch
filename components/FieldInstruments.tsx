@@ -259,7 +259,7 @@ export function InstrumentBar({
       <p className="mt-1.5 text-[11px] leading-snug text-erd-gray">
         {meta
           ? meta.tip
-          : "Bir cihaz seçip sahnede gezdirin. Gerçek tehlike ölçümde iz bırakır; ölçerek doğrulamak iyi kontrollük alışkanlığıdır. Puanı etkilemez."}
+          : "Bir cihaz seçip sahnede gezdirin. Gerçek tehlike ölçümde iz bırakır; ölçerek doğrulamak iyi bir saha alışkanlığıdır. Puanı etkilemez."}
       </p>
     </div>
   );

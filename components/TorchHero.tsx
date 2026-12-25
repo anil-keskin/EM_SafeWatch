@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import SafetyExpert from "@/components/SafetyExpert";
 
 /**
  * Ana sayfa sahnesi: gece vardiyasında karanlık bir tesis ve oyuncunun feneri.
@@ -9,6 +10,8 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from "react"
  * Üçü de bulununca tesisin ışıkları yanar. Oyunun özü ("riski gör") böylece
  * tek kelime okumadan denenir. Kimse dokunmazsa fener kendi kendine dolaşır.
  *
+ * Başlığın yanında İSG uzmanı bekler; ışık üstüne gelince ortaya çıkar.
+ *
  * Risk noktaları SVG içindeki gerçek düğmelerdir: klavye ve ekran okuyucuyla
  * da bulunur. `prefers-reduced-motion` açıkken fener dolaşmaz, sahne loş durur.
  */
@@ -16,7 +19,7 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from "react"
 const RISKS = [
   { id: "yuk", x: 968, y: 372, r: 62, label: "Askıdaki yükün altındaki çalışan", found: "Askıdaki yükün altında kimse durmaz." },
   { id: "baret", x: 1118, y: 386, r: 54, label: "Baretsiz çalışan", found: "Bu çalışanın bareti yok." },
-  { id: "korkuluk", x: 762, y: 282, r: 52, label: "Korkuluğu eksik platform kenarı", found: "Platformun kenarında korkuluk eksik." },
+  { id: "korkuluk", x: 798, y: 282, r: 46, label: "Korkuluğu eksik platform kenarı", found: "Platformun kenarında korkuluk eksik." },
 ] as const;
 
 const Person = ({ x, y, s = 2.5, hat, flip = false, arm = "M4 -21 L12 -13" }: { x: number; y: number; s?: number; hat?: string; flip?: boolean; arm?: string }) => (
@@ -50,14 +53,22 @@ export default function TorchHero({ children }: { children: ReactNode }) {
     const r = el.getBoundingClientRect();
     return { x: r.left + r.width / 2 - box.left, y: r.top + r.height / 2 - box.top };
   }, []);
+  /** Uzmanın gövde merkezi; giriş animasyonundan etkilenmesin diye sabit alandan ölçülür. */
+  const expertPoint = useCallback(() => {
+    const el = root.current?.querySelector("[data-expert]");
+    const box = root.current?.getBoundingClientRect();
+    if (!el || !box) return null;
+    const r = el.getBoundingClientRect();
+    return { x: r.left + r.width / 2 - box.left, y: r.top + r.height * 0.4 - box.top };
+  }, []);
 
   useEffect(() => {
     const el = root.current;
     if (!el || lit) return;
     const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const full = () => Math.min(210, Math.max(120, el.clientWidth * 0.14));
-    const start = riskPoint("korkuluk") ?? { x: el.clientWidth / 2, y: el.clientHeight / 2 };
-    let pos = { x: start.x - 90, y: start.y + 60 };
+    const start = expertPoint() ?? { x: el.clientWidth / 2, y: el.clientHeight / 2 };
+    let pos = { x: start.x + 60, y: start.y + 90 };
     let radius = still ? full() : 0;
     let frame = 0;
     let visible = true;
@@ -65,6 +76,9 @@ export default function TorchHero({ children }: { children: ReactNode }) {
       el.style.setProperty("--tx", `${pos.x.toFixed(1)}px`);
       el.style.setProperty("--ty", `${pos.y.toFixed(1)}px`);
       el.style.setProperty("--tr", `${radius.toFixed(1)}px`);
+      const expert = expertPoint();
+      const near = !!expert && radius > 40 && Math.hypot(expert.x - pos.x, expert.y - pos.y) < radius * 0.95;
+      el.toggleAttribute("data-near", near);
     };
     if (still) {
       wake.current = () => {
@@ -79,7 +93,8 @@ export default function TorchHero({ children }: { children: ReactNode }) {
       // Beş saniye dokunulmazsa fener yine kendi turuna çıkar.
       if (!target.current || now - lastInput.current > 5000) {
         const t = (now - t0) / 1000;
-        const stop = riskPoint(["korkuluk", "yuk", "baret", "yuk"][Math.floor(t / 2.8) % 4]);
+        const id = ["uzman", "korkuluk", "yuk", "baret", "yuk", "korkuluk"][Math.floor(t / 3) % 6];
+        const stop = id === "uzman" ? expertPoint() : riskPoint(id);
         if (stop) target.current = { x: stop.x + Math.sin(t * 1.7) * 34, y: stop.y + Math.cos(t * 1.3) * 22 };
       }
       const auto = now - lastInput.current > 5000;
@@ -101,7 +116,7 @@ export default function TorchHero({ children }: { children: ReactNode }) {
       visible = false;
       cancelAnimationFrame(frame);
     };
-  }, [lit, riskPoint]);
+  }, [lit, riskPoint, expertPoint]);
 
   const aim = (point: { x: number; y: number } | null) => {
     if (!point) return;
@@ -122,7 +137,7 @@ export default function TorchHero({ children }: { children: ReactNode }) {
       className="th-root relative isolate flex flex-col overflow-hidden bg-[#060a13] text-white xl:min-h-[min(46rem,82dvh)] xl:justify-center"
       data-lit={lit || undefined}
     >
-      <div ref={root} className="relative order-3 h-80 md:h-[27rem] xl:absolute xl:inset-0 xl:h-auto">
+      <div ref={root} className="relative order-3 h-[min(20rem,78vw)] md:h-[27rem] xl:absolute xl:inset-0 xl:h-auto">
         <svg viewBox="0 0 1200 520" preserveAspectRatio="xMaxYMax slice" className="absolute inset-0 h-full w-full" role="group" aria-label="Gece vardiyasında tesis. Üç risk saklı.">
           <defs>
             <linearGradient id="th-sky" x1="0" y1="0" x2="0" y2="1">
@@ -169,10 +184,10 @@ export default function TorchHero({ children }: { children: ReactNode }) {
             {Array.from({ length: 6 }, (_, i) => <circle key={i} cx={1030 + i * 5} cy="358" r="2.2" fill="#ffd27a" className="ph-spark" style={{ animationDelay: `${i * 0.25}s`, ["--sx" as string]: `${i * 7 - 18}px` }} />)}
 
             {/* Platform; korkuluğun ortası yok */}
-            <rect x="664" y="312" width="196" height="12" fill="#94a3b8" />
-            <path d="M684 324 V440 M840 324 V440 M684 440 L840 324" stroke="#64748b" strokeWidth="8" fill="none" />
-            <path d="M668 312 V262 M700 312 V262 M728 312 V262 M664 264 H730 M664 287 H730 M800 312 V262 M828 312 V262 M856 312 V262 M798 264 H860 M798 287 H860" stroke="#facc15" strokeWidth="5" />
-            <Person x={696} y={312} s={1.9} hat="#fff" />
+            <rect x="716" y="312" width="164" height="12" fill="#94a3b8" />
+            <path d="M734 324 V440 M862 324 V440 M734 440 L862 324" stroke="#64748b" strokeWidth="8" fill="none" />
+            <path d="M720 312 V262 M742 312 V262 M764 312 V262 M718 264 H766 M718 287 H766 M834 312 V262 M855 312 V262 M876 312 V262 M832 264 H878 M832 287 H878" stroke="#facc15" strokeWidth="5" />
+            <Person x={746} y={312} s={1.9} hat="#fff" />
 
             {/* Askıdaki rulo */}
             <g className="th-sway">
@@ -188,6 +203,11 @@ export default function TorchHero({ children }: { children: ReactNode }) {
             <Person x={968} y={446} hat="#facc15" arm="M4 -21 L10 -12 L15 -15" />
             <Person x={1118} y={446} flip arm="M4 -21 L12 -16" />
             <rect x="884" y="410" width="34" height="32" rx="3" fill="#b45309" />
+
+            <rect data-expert x="577" y="180" width="146" height="325" fill="none" />
+            <g transform="translate(577 180) scale(0.56)">
+              <g className="th-expert"><SafetyExpert /></g>
+            </g>
           </g>
 
           {RISKS.map((r) => {
@@ -215,8 +235,14 @@ export default function TorchHero({ children }: { children: ReactNode }) {
           })}
         </svg>
         <div className="th-dark pointer-events-none absolute" aria-hidden="true" />
+        <div className="pointer-events-none absolute inset-0 hidden bg-gradient-to-r from-[#060a13] via-[#060a13]/65 via-28% to-transparent to-43% xl:block" aria-hidden="true" />
+        <div className="pointer-events-none absolute inset-x-0 top-0 h-16 bg-gradient-to-b from-[#060a13] to-transparent xl:hidden" aria-hidden="true" />
         {/* Bulunan işaretler karanlığın üstünde kalır. */}
         <svg viewBox="0 0 1200 520" preserveAspectRatio="xMaxYMax slice" className="pointer-events-none absolute inset-0 h-full w-full" aria-hidden="true" data-play>
+          <g className="th-say">
+            <path d="M636 108 H824 Q836 108 836 120 V146 Q836 158 824 158 H682 L662 176 L660 158 H636 Q624 158 624 146 V120 Q624 108 636 108 Z" fill="#fff" />
+            <text x="730" y="141" textAnchor="middle" fontSize="23" fontWeight="700" fill="#1f2937">{lit ? "Eline sağlık!" : "Riski gördün mü?"}</text>
+          </g>
           {RISKS.filter((r) => found.includes(r.id)).map((r) => (
             <g key={r.id} className="sw-pop" style={{ transformBox: "fill-box", transformOrigin: "center" }}>
               <circle cx={r.x} cy={r.y} r={r.r} fill="none" stroke="#34d399" strokeWidth="5" />
@@ -225,8 +251,6 @@ export default function TorchHero({ children }: { children: ReactNode }) {
             </g>
           ))}
         </svg>
-        <div className="pointer-events-none absolute inset-0 hidden bg-gradient-to-r from-[#060a13] via-[#060a13]/60 via-40% to-transparent to-65% xl:block" aria-hidden="true" />
-        <div className="pointer-events-none absolute inset-x-0 top-0 h-16 bg-gradient-to-b from-[#060a13] to-transparent xl:hidden" aria-hidden="true" />
       </div>
 
       <div className="pointer-events-none relative order-1 mx-auto w-full max-w-6xl px-4 pb-3 pt-9 sm:px-6 xl:py-14 [&_a]:pointer-events-auto">

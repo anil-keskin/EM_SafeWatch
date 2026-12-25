@@ -7,7 +7,7 @@ import ServiceWorkerRegistrar from "@/components/ServiceWorkerRegistrar";
 export const metadata: Metadata = {
   title: "SafeWatch | Erdemir Mühendislik",
   description:
-    "KKD ve İSG saha simülasyonu. Kontrollük personeli için görsel antrenman aracı.",
+    "KKD ve İSG saha simülasyonu. Erdemir Mühendislik personeli için görsel antrenman aracı.",
   manifest: "/manifest.webmanifest",
   applicationName: "SafeWatch",
   appleWebApp: {

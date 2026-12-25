@@ -547,7 +547,7 @@ function buildBehaviorNotes(input: {
 
   if (actions.criticalExtras.length > 0) {
     notes.push(
-      "Yetki sınırı: yetkiyi aşan veya bu bağlamda uygun olmayan bir adım seçildi. İşletme personeline doğrudan emir veya durdurma kontrollük yetkisinde değildir."
+      "Yetki sınırı: yetkiyi aşan veya bu bağlamda uygun olmayan bir adım seçildi. İşletme personeline doğrudan emir veya durdurma sizin yetkinizde değildir."
     );
   } else {
     notes.push("Yetki sınırı: bu denemede yetki aşımı seçilmedi.");
@@ -566,7 +566,7 @@ function buildBehaviorNotes(input: {
   if (input.actionNote) notes.push(input.actionNote);
   if (input.behaviorCapped) {
     notes.push(
-      "Yoğun otomatik yardım nedeniyle kontrollük göstergesi 90 ile sınırlanmıştır. Bu bir başarısızlık değil; bağımsız karar alanını güçlendirmek için bir gelişim işaretidir."
+      "Yoğun otomatik yardım nedeniyle saha davranışı göstergesi 90 ile sınırlanmıştır. Bu bir başarısızlık değil; bağımsız karar alanını güçlendirmek için bir gelişim işaretidir."
     );
   }
   return notes;

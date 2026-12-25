@@ -15,7 +15,7 @@ import { getSupabase, isSupabaseConfigured } from "@/lib/supabase/client";
 const DISPLAY_NAME_KEY = "safewatch:displayName";
 
 export const GUEST_NAME = "Misafir";
-export const USER_ROLE = "Kontrollük Personeli";
+export const USER_ROLE = "Erdemir Mühendislik";
 
 export interface SafeWatchUser {
   /** Ekranda gösterilecek ad. Giriş yoksa ve ad verilmemişse "Misafir". */

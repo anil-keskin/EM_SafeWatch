@@ -159,7 +159,7 @@ export default function Header() {
             <span className="hidden leading-tight sm:block">
               <span className="block text-sm font-semibold text-white">{displayName}</span>
               <span className="block text-[11px] text-white/60">
-                Kontrollük Personeli
+                Erdemir Mühendislik
               </span>
             </span>
             <ChevronDown

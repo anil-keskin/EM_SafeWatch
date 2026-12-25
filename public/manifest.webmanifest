@@ -1,7 +1,7 @@
 {
   "name": "SafeWatch — Erdemir Mühendislik",
   "short_name": "SafeWatch",
-  "description": "KKD ve İSG saha simülasyonu. Kontrollük personeli için görsel antrenman aracı.",
+  "description": "KKD ve İSG saha simülasyonu. Erdemir Mühendislik personeli için görsel antrenman aracı.",
   "lang": "tr",
   "dir": "ltr",
   "start_url": "./",

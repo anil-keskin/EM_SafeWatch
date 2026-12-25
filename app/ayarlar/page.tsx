@@ -30,7 +30,7 @@ export default function AyarlarPage() {
         <p className="mt-2 text-sm text-erd-charcoal">
           <span className="font-semibold">{displayName}</span>
           <span className="ml-2 text-erd-gray">
-            {isGuest ? "Misafir" : "Kontrollük Personeli"}
+            {isGuest ? "Misafir" : "Erdemir Mühendislik"}
           </span>
         </p>
         <div className="mt-4 flex flex-wrap gap-2">

@@ -50,7 +50,7 @@ const METHODOLOGY: Array<{
   {
     id: "action",
     title: "Nasıl müdahale etmeliyim?",
-    body: "Doğru kontrollük kararını ver.",
+    body: "Doğru kişiye doğru talimatı ver.",
   },
 ];
 
@@ -131,7 +131,7 @@ export default function HomePage() {
           <span className="sw-rise block" style={{ animationDelay: "280ms" }}>Kazayı önle.</span>
         </h1>
         <p className="sw-rise mt-4 max-w-sm text-base leading-relaxed text-white/80" style={{ animationDelay: "420ms" }}>
-          Demir-çelik sahasında müteahhit işlerini denetleyen kontrolör sizsiniz.
+          Bugün sahanın gözü sensin. Eksik KKD’yi yakala, tehlikeyi gör, işi güvenle bitir.
         </p>
         <div className="sw-rise mt-6 flex flex-wrap items-center gap-3" style={{ animationDelay: "520ms" }}>
           <Link
@@ -159,7 +159,7 @@ export default function HomePage() {
             {[
               { k: "Tamamlanan", v: `${done}/${total}` },
               { k: "Teknik doğruluk", v: `%${avgTechnical}` },
-              { k: "Kontrollük davranışı", v: `%${avgBehavior}` },
+              { k: "Saha davranışı", v: `%${avgBehavior}` },
             ].map((m) => (
               <div key={m.k}>
                 <dt className="text-xs text-white/65">{m.k}</dt>

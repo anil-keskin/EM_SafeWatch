@@ -57,7 +57,7 @@ const DEFINITIONS: BadgeDefinition[] = [
     code: "yetki_bilinci",
     name: "Yetki Bilinci",
     description:
-      "Bir senaryoda kontrollük davranışı puanınız 90 veya üzeri olsun.",
+      "Bir senaryoda saha davranışı puanınız 90 veya üzeri olsun.",
     target: 90,
   },
   {

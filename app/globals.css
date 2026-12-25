@@ -216,6 +216,11 @@ body {
 .th-root[data-lit] .th-dark { opacity: 0; }
 .th-lamps { opacity: 0; transition: opacity 0.5s 0.25s; }
 .th-root[data-lit] .th-lamps { opacity: 1; }
+/* İSG uzmanı: ışık üstündeyken belirir, ışıklar yanınca kalır. */
+.th-expert { transform-box: fill-box; transform-origin: 50% 100%; opacity: 0; transform: translateY(26px) scale(0.93); transition: opacity 0.35s, transform 0.55s cubic-bezier(0.22, 1, 0.36, 1); }
+.th-say { transform-box: fill-box; transform-origin: 18% 100%; opacity: 0; transform: scale(0.85); transition: opacity 0.2s, transform 0.3s cubic-bezier(0.22, 1, 0.36, 1); }
+.th-root[data-lit] .th-expert, [data-near] .th-expert { opacity: 1; transform: none; }
+.th-root[data-lit] .th-say, [data-near] .th-say { opacity: 1; transform: none; transition-delay: 0.25s; }
 .th-risk { cursor: pointer; outline: none; }
 .th-ring { stroke: transparent; stroke-width: 4; stroke-dasharray: 10 8; transition: stroke 0.2s; }
 .th-risk:hover .th-ring { stroke: #fcd34d; }
@@ -224,7 +229,7 @@ body {
 @media (prefers-reduced-motion: no-preference) {
   .th-sway { transform-origin: 968px 140px; animation: sc-sway 5s ease-in-out infinite; }
 }
-@media (prefers-reduced-motion: reduce) { .th-dark, .th-lamps { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .th-dark, .th-lamps, .th-expert, .th-say { transition: none; } }
 
 /* ---- Ana sayfa tesis sahnesi ---- */
 .ph-smoke { transform-box: fill-box; transform-origin: center; animation: ph-smoke 7s linear infinite; }

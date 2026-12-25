@@ -157,7 +157,7 @@ export default function DecisionPanel({
             items={equipment}
             selected={answers.self}
             onToggle={(code) => onToggle("self", code)}
-            caption="Siz · Kontrollük"
+            caption="Siz · Mühendislik"
             correctCodes={correctByTab.self}
             requiredSelf={correctByTab.self}
             usedKeys={usedKeys}

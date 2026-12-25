@@ -274,10 +274,10 @@ export function actionAssistNote(input: {
     return `Müdahale adımlarından ${liveManualCount} tanesini bağımsız seçtiniz; ${takCount} grupta “Bu grubu göster” yardımından yararlandınız. Yardım etkisi ${penalty} puandır.`;
   }
   if (allAssistUsed) {
-    return `Müdahale sekmesinde “Tümünü göster” yardımını kullandınız. Kontrollük sonucuna ${penalty} puanlık yardım etkisi uygulanmıştır.`;
+    return `Müdahale sekmesinde “Tümünü göster” yardımını kullandınız. Saha davranışı sonucuna ${penalty} puanlık yardım etkisi uygulanmıştır.`;
   }
   if (takCount > 0) {
-    return `Müdahale seçiminde ${takCount} grupta “Bu grubu göster” yardımını kullandınız. Kontrollük sonucuna ${penalty} puanlık yardım etkisi uygulanmıştır.`;
+    return `Müdahale seçiminde ${takCount} grupta “Bu grubu göster” yardımını kullandınız. Saha davranışı sonucuna ${penalty} puanlık yardım etkisi uygulanmıştır.`;
   }
   return null;
 }

@@ -8,7 +8,7 @@ import { useAuth } from "@/lib/auth";
 import type { EquipmentItem, Scenario, ScenarioResult, Zone } from "@/lib/types";
 
 /**
- * Saha Kontrollük Gözlem Tutanağı.
+ * Saha Gözlem Tutanağı.
  * Oyuncunun kendi tespitlerinden üretilir (doğru cevaplardan değil):
  * sahada gerçekten dolduracağı belgenin aynısını görür ve yazdırabilir.
  * Simülasyon kaydı olduğu her sayfada açıkça yazılıdır.
@@ -81,7 +81,7 @@ export default function AuditReport({
         </header>
 
         <h2 className="mt-5 text-center text-lg font-black uppercase tracking-wide sm:text-xl">
-          Saha Kontrollük Gözlem Tutanağı
+          Saha Gözlem Tutanağı
         </h2>
         <p className="text-center text-[11px] text-erd-gray">
           SafeWatch saha simülasyonunda oluşturulmuştur; resmi kayıt yerine geçmez.
@@ -94,8 +94,8 @@ export default function AuditReport({
                 ["Bölge", zone?.name ?? "—"],
                 ["Konum", b.konum ?? "—"],
                 ["Gözlem konusu", scenario.title],
-                ["Kontrollük görevi", b.gorev ?? "—"],
-                ["Kontrollük personeli", displayName],
+                ["Saha görevi", b.gorev ?? "—"],
+                ["Gözlemi yapan", displayName],
                 ["Yüklenici", contractor ? `${contractor.employer} — ${contractor.activity}` : "Sahada yüklenici yok"],
               ] as const
             ).map(([k, v]) => (
@@ -166,7 +166,7 @@ export default function AuditReport({
           </ReportBlock>
         )}
 
-        <ReportBlock no="4" title="Kontrollük tarafından yapılan işlemler">
+        <ReportBlock no="4" title="Gözlemi yapanın işlemleri">
           {actions.length === 0 ? (
             <Empty>İşlem kaydedilmedi.</Empty>
           ) : (
@@ -181,7 +181,7 @@ export default function AuditReport({
             <p className="text-xs">
               <span className="font-semibold">{result.fieldEvent.title}:</span> {result.fieldEvent.situation}
               <br />
-              <span className="text-erd-gray">Kontrollük müdahalesi:</span> {result.fieldEvent.answer}
+              <span className="text-erd-gray">Yapılan müdahale:</span> {result.fieldEvent.answer}
             </p>
           </ReportBlock>
         )}
@@ -193,7 +193,7 @@ export default function AuditReport({
                 <li key={`${p.roundId}-${i}`}>
                   <span className="font-semibold">{p.speaker}:</span> &ldquo;{p.line}&rdquo;
                   <br />
-                  <span className="text-erd-gray">Kontrollük cevabı:</span> {p.answer}
+                  <span className="text-erd-gray">Verilen cevap:</span> {p.answer}
                 </li>
               ))}
             </ul>
@@ -202,14 +202,14 @@ export default function AuditReport({
 
         <ReportBlock no={result.dialogue?.picks.length ? "6" : "5"} title="Simülasyon değerlendirmesi">
           <p className="text-xs">
-            Teknik doğruluk <strong>%{result.technical}</strong> · Kontrollük davranışı <strong>%{result.behavior}</strong>
+            Teknik doğruluk <strong>%{result.technical}</strong> · Saha davranışı <strong>%{result.behavior}</strong>
             {result.dialogue ? <> · Saha diyaloğu <strong>{result.dialogue.correct}/{result.dialogue.total}</strong></> : null}
             {" · "}Gözden kaçan: {s.hazards.misses.length} risk, {s.self.misses.length} kişisel KKD, {s.contractor.misses.length} yüklenici eksiği, {s.actions.misses.length} işlem.
           </p>
         </ReportBlock>
 
         <div className="mt-8 grid grid-cols-3 gap-4 text-center text-[11px]">
-          {["Kontrollük Personeli", "Yüklenici Saha Sorumlusu", "İşletme Temsilcisi"].map((role, i) => (
+          {["Erdemir Mühendislik", "Yüklenici Saha Sorumlusu", "İşletme Temsilcisi"].map((role, i) => (
             <div key={role}>
               <div className="flex h-12 items-end justify-center border-b border-erd-charcoal pb-1 font-semibold">
                 {i === 0 ? displayName : ""}

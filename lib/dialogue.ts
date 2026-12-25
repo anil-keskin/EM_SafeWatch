@@ -103,7 +103,7 @@ export function buildDialogue(scenario: Scenario, equipment: EquipmentItem[]): D
             id: "ben-yonetirim",
             text: "Yarın ben de gelirim, işi başınızda ben yönetirim.",
             verdict: "yetki" as const,
-            feedback: "Yetki aşımı. İşi yüklenici yönetir. Kontrollük şartı koyar, uygulandığını denetler, uygulanmazsa durdurur.",
+            feedback: "Yetki aşımı. İşi yüklenici yönetir. Siz şartı koyar, uygulandığını denetler, uygulanmazsa durdurursunuz.",
             reply: "O zaman sorumluluk da sizde şefim.",
           },
         ],
@@ -139,7 +139,7 @@ export function buildDialogue(scenario: Scenario, equipment: EquipmentItem[]): D
             text: "Peki, çabuk bitirin ama bir dahakine dikkat edin.",
             verdict: "zayif" as const,
             feedback:
-              "Göz yummak uygunsuzluğu onaylamaktır. Bir olay olursa kayıtlara 'kontrollük gördü ve izin verdi' olarak geçer. Beş dakikalık işler, kazaların en sık görüldüğü işlerdir.",
+              "Göz yummak uygunsuzluğu onaylamaktır. Bir olay olursa kayıtlara 'mühendislik gördü ve izin verdi' olarak geçer. Beş dakikalık işler, kazaların en sık görüldüğü işlerdir.",
             reply: "Sağ olun şefim, iki dakikada bitiriyoruz.",
           },
           {
@@ -173,7 +173,7 @@ export function buildDialogue(scenario: Scenario, equipment: EquipmentItem[]): D
         id: "isletme-yetki",
         speaker: { role: "isletme", title: "İşletme personeli", org: operator.employer },
         situation: `İşletme personelinde ${item.toLocaleLowerCase("tr")} eksik. Uyardığınızda tepki geliyor.`,
-        line: "Kontrolör bey, biz işletmeyiz. Bizim KKD'mize siz karışamazsınız, siz müteahhide bakın.",
+        line: "Kusura bakmayın, biz işletmeyiz. Bizim KKD'mize siz karışamazsınız, siz müteahhide bakın.",
         options: shuffle(
           [
             {
@@ -217,7 +217,7 @@ export function buildDialogue(scenario: Scenario, equipment: EquipmentItem[]): D
               text: "İzolasyon işletmenin sorumluluğunda. Vanayı sizin yetkili personeliniz kapatıp kilitlemeli; teyidi iş iznine işlendikten sonra iş başlar.",
               verdict: "dogru" as const,
               feedback:
-                "Doğru. Enerji/akış izolasyonu ve kilitleme işletmenin sorumluluğundadır. Kontrollük izolasyonu yapmaz, teyit edilip iş iznine işlendiğini kontrol eder.",
+                "Doğru. Enerji/akış izolasyonu ve kilitleme işletmenin sorumluluğundadır. Siz izolasyonu yapmaz, teyit edilip iş iznine işlendiğini kontrol edersiniz.",
               reply: "Anlaşıldı, operatörü gönderiyorum. Kilit-etiket yapılınca haber veririz.",
             },
             {
@@ -298,7 +298,7 @@ export function buildDialogue(scenario: Scenario, equipment: EquipmentItem[]): D
             text: "Kayda alıyorum. Amaç ceza değil, tekrarını önlemek. Giderildiğini de aynı tutanağa yazıyorum.",
             verdict: "dogru" as const,
             feedback:
-              "Doğru. Kayıt altına alınmayan uygunsuzluk izlenemez ve tekrar eder. Giderildiğini de yazmak hem adil hem de iyi bir kontrollük pratiğidir.",
+              "Doğru. Kayıt altına alınmayan uygunsuzluk izlenemez ve tekrar eder. Giderildiğini de yazmak hem adil hem de iyi bir saha pratiğidir.",
             reply: "Peki, giderildi diye de yazarsanız sorun yok.",
           },
           {

@@ -131,7 +131,7 @@ export const ACTION_WHY_SELECT: Record<string, string> = {
   bildir_isg:
     "İşletme kaynaklı ciddi veya tekrarlayan risk tesis İSG'sini ilgilendiriyorsa seçin. Küçük yüklenici eksiğinde ilk adım bu değildir.",
   ekibi_cikar:
-    "Kendi kontrollük ekibinizin maruziyeti durmuyorsa seçin. Bu kişilere yetkiniz tamdır; riski gideremiyorsanız ekibi çekin.",
+    "Kendi ekibinizin maruziyeti durmuyorsa seçin. Bu kişilere yetkiniz tamdır; riski gideremiyorsanız ekibi çekin.",
   izin_kontrol:
     "İş izin şartı, ölçüm süresi veya kapsam sahayla uyuşmuyorsa seçin. Form var diye bakmadan geçmeyin.",
   kayit_al:

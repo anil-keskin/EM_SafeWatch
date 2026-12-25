@@ -137,7 +137,7 @@ export default function ResultView({ slug }: { slug: string }) {
             score={result.technical}
           />
           <ScoreMeter
-            label="Kontrollük Davranışı"
+            label="Saha Davranışı"
             hint={
               result.breakdown?.behaviorParts && result.breakdown.behaviorParts.length > 1
                 ? `${result.breakdown.behaviorParts.map((p) => `${p.label} %${p.share}`).join(" · ")}. Teknik barın kopyası değildir.`
@@ -353,7 +353,7 @@ function ScoreBreakdownCard({ result }: { result: ScenarioResult }) {
         </div>
         <div>
           <p className="text-[11px] font-semibold uppercase tracking-wide text-erd-gray">
-            Kontrollük davranışı
+            Saha davranışı
           </p>
           <p className="mt-2 flex justify-between gap-3 text-xs text-erd-charcoal">
             <span>Müdahale doğruluğu</span>

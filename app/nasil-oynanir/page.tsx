@@ -76,7 +76,7 @@ const STEPS: Array<{
   {
     step: "4",
     title: "Sonuç Kartı",
-    body: "Teknik doğruluk ve kontrollük davranışı ayrı ayrı gösterilir; doğrular, eksikler ve gereksiz seçimler kurumsal bir dille açıklanır.",
+    body: "Teknik doğruluk ve saha davranışı ayrı ayrı gösterilir; doğrular, eksikler ve gereksiz seçimler kurumsal bir dille açıklanır.",
     icon: BarChart3,
     tone: "nav",
   },
@@ -84,7 +84,7 @@ const STEPS: Array<{
 
 const ROLES = [
   {
-    label: "Kontrollük",
+    label: "Mühendislik",
     className: "bg-blue-50 text-blue-800 border border-blue-200",
     body: "Sizsiniz. Erdemir Mühendislik personeli olarak kendi ekibiniz üzerinde tam yetkilisiniz.",
   },
@@ -185,7 +185,7 @@ export default function NasilOynanirPage() {
           </div>
           <div className="rounded-xl bg-erd-light p-3.5">
             <p className="text-sm font-semibold text-erd-charcoal">
-              Kontrollük davranışı
+              Saha davranışı
             </p>
             <p className="mt-1 text-xs leading-snug text-erd-gray">
               Nasıl müdahale etmeliyim? kararı (25 ham puan). Teknik barın

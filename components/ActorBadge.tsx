@@ -5,7 +5,7 @@ const STYLES: Record<
   { label: string; className: string; hint: string }
 > = {
   kontrolluk: {
-    label: "Kontrollük",
+    label: "Mühendislik",
     className: "bg-blue-50 text-blue-800 border border-blue-200",
     hint: "Siz — Erdemir Mühendislik personeli",
   },

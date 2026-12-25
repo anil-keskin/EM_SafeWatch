@@ -119,7 +119,7 @@ export function consequenceChain(
       kind: "kacti",
       layer: "self",
       title: `Kendinizde eksik: ${name(code)}`,
-      outcome: `Kontrolör olarak siz maruz kalırsınız: ${outcomeOf(code)}.`,
+      outcome: `Denetleyen olarak siz maruz kalırsınız: ${outcomeOf(code)}.`,
     });
   }
   for (const code of s.contractor.misses) {

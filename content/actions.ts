@@ -42,7 +42,7 @@ export const ACTIONS: ActionOption[] = [
   },
   {
     code: "ekibi_cikar",
-    label: "Kontrollük ekibini risk alanından çıkar",
+    label: "Kendi ekibini risk alanından çıkar",
     description:
       "Kendi ekibiniz üzerinde tam yetkilisiniz. Riski gideremiyorsanız maruziyeti sonlandırırsınız.",
     kind: "durdurma",
