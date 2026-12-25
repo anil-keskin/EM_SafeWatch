@@ -12,7 +12,7 @@
    Buton ve metin: kırmızı + antrasit + beyaz.
    İkon paleti (hadde / vinç / forklift) sınırlı turuncu kullanır. */
 @theme {
-  --color-erd-red: #e1251b;
+  --color-erd-red: #d62119;
   --color-erd-red-dark: #b81c14;
   --color-erd-charcoal: #2e2e2e;
   --color-erd-gray: #6b6b6b;
@@ -295,3 +295,39 @@ svg:not([data-play]) .dl-arrow, svg:not([data-play]) .dl-head, svg:not([data-pla
     transition: none;
   }
 }
+
+/* ---- Bölge sahneleri (SceneBackdrop) ---- */
+@media (prefers-reduced-motion: no-preference) {
+  .sc-glow { animation: ph-flicker 2.4s ease-in-out infinite; }
+  .sc-flow { animation: sc-flow 1.4s linear infinite; }
+  .sc-flow-fast { animation: sc-flow-fast 0.9s linear infinite; }
+  .sc-crane { animation: sc-crane 18s ease-in-out infinite; }
+  .sc-crane-slow { animation: sc-crane 26s ease-in-out infinite; }
+  .sc-smoke { transform-box: fill-box; transform-origin: center; animation: ph-smoke 7s linear infinite; }
+  .sc-spin { transform-box: fill-box; transform-origin: center; animation: sc-spin 5s linear infinite; }
+  .sc-arc { animation: sc-arc 3.4s steps(1) infinite; }
+  .sc-flame { transform-box: fill-box; transform-origin: bottom; animation: sc-flame 0.7s ease-in-out infinite alternate; }
+  .sc-ship { animation: sc-ship 6s ease-in-out infinite; }
+  .sc-hoist { animation: sc-hoist 8s ease-in-out infinite; }
+  .sc-wave { animation: sc-wave 4s linear infinite; }
+  .sc-cloud { animation: sc-crane 40s ease-in-out infinite; }
+  .sc-sway { transform-box: fill-box; transform-origin: top; animation: sc-sway 5s ease-in-out infinite; }
+  .sc-belt { animation: sc-belt 8s linear infinite; }
+  .sc-ring { transform-box: fill-box; transform-origin: center; animation: sc-ring 4s ease-out infinite; }
+}
+.sc-belt { transform: translate(205px, 143px); }
+@keyframes sc-flow { to { stroke-dashoffset: -44; } }
+@keyframes sc-flow-fast { to { stroke-dashoffset: -34; } }
+@keyframes sc-crane { 0%, 100% { transform: translateX(-26px); } 50% { transform: translateX(46px); } }
+@keyframes sc-spin { to { transform: rotate(360deg); } }
+@keyframes sc-arc { 0%, 82%, 88%, 94% { opacity: 0; } 85%, 91% { opacity: 1; } 97%, 100% { opacity: 0; } }
+@keyframes sc-flame { from { transform: scale(0.9, 0.85) skewX(-4deg); } to { transform: scale(1.05, 1.15) skewX(5deg); } }
+@keyframes sc-ship { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(2.5px); } }
+@keyframes sc-hoist { 0%, 100% { transform: translateY(-22px); } 50% { transform: translateY(16px); } }
+@keyframes sc-wave { to { transform: translateX(-40px); } }
+@keyframes sc-sway { 0%, 100% { transform: rotate(-1.2deg); } 50% { transform: rotate(1.2deg); } }
+@keyframes sc-belt { from { transform: translate(104px, 188px); } to { transform: translate(306px, 97px); } }
+@keyframes sc-ring { from { transform: scale(0.25); opacity: 0.9; } to { transform: scale(1.5); opacity: 0; } }
+
+/* Klavye ile gezinirken odak her yerde görünür */
+a:focus-visible, summary:focus-visible, select:focus-visible { outline: 3px solid #38bdf8; outline-offset: 2px; border-radius: 6px; }

@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import { Check, Lightbulb, Wand2 } from "lucide-react";
 import AppIcon from "@/components/AppIcon";
 import CardHint from "@/components/CardHint";
-import EquipmentGlyph from "@/components/EquipmentGlyph";
+import EquipmentArt from "@/components/EquipmentArt";
 import WorkerAvatar from "@/components/WorkerAvatar";
 import { TAB_SELECT_CONTEXT, whySelectFor } from "@/content/card-hints";
 import { riskLayerFor, riskLayerLabel } from "@/lib/equipment-layers";
@@ -81,6 +81,12 @@ export default function EquipScreen({
   const scopeHelpUsed = assistTab ? usedKeys.has(`${assistTab}:cat:${active}`) || usedKeys.has(`${assistTab}:all`) : false;
   const allHelpUsed = assistTab ? usedKeys.has(`${assistTab}:all`) : false;
 
+  // Yardım düğmesi yalnızca kullanıldıktan sonra kapanır. Önceden kapalı görünmesi
+  // "bu bölge tamam" diye cevabı bedava ele verirdi.
+  const helpedNames = scopeHelpUsed
+    ? visible.filter((i) => correctCodes.includes(i.code)).map((i) => i.name)
+    : [];
+
   const pickZone = (id: string) => {
     setActive(id);
     setOpenInfo(null);
@@ -116,7 +122,9 @@ export default function EquipScreen({
                   key={c.id}
                   type="button"
                   onClick={() => pickZone(c.id)}
-                  className={`relative flex flex-col items-center justify-center gap-0.5 rounded-xl border px-1 py-1.5 text-[10px] font-semibold leading-tight transition-all @3xl:flex-row @3xl:gap-1.5 @3xl:px-2.5 @3xl:text-xs ${
+                  aria-pressed={isActive}
+                  data-zone={c.id}
+                  className={`relative flex min-h-11 flex-col items-center justify-center gap-0.5 rounded-xl border px-1 py-1.5 text-[11px] font-semibold leading-tight transition-all @3xl:flex-row @3xl:gap-1.5 @3xl:px-2.5 @3xl:text-xs ${
                     isActive
                       ? "border-erd-charcoal bg-erd-charcoal text-white shadow-md"
                       : "border-erd-line bg-white text-erd-charcoal hover:border-erd-gray/50"
@@ -155,8 +163,8 @@ export default function EquipScreen({
                   <button
                     type="button"
                     onClick={() => onFillScope(active)}
-                    disabled={scopeSolved}
-                    className="inline-flex items-center gap-1 rounded-lg border border-dashed border-amber-400 bg-amber-50 px-2 py-1 text-[11px] font-semibold text-amber-800 transition-colors hover:bg-amber-100 disabled:cursor-not-allowed disabled:opacity-40"
+                    disabled={scopeHelpUsed && scopeSolved}
+                    className="inline-flex min-h-10 items-center gap-1 rounded-lg border border-dashed border-amber-400 bg-amber-50 px-3 py-1.5 text-xs font-semibold text-amber-800 transition-colors hover:bg-amber-100 disabled:cursor-not-allowed disabled:opacity-40"
                     title="Bu bölgenin doğrusunu gösterir"
                   >
                     <Lightbulb size={13} /> Bu bölgeyi göster {scopeHelpUsed ? "" : `−${SOLUTION_CATEGORY_PENALTY}`}
@@ -166,13 +174,28 @@ export default function EquipScreen({
                   <button
                     type="button"
                     onClick={() => pickZone(cats[activeIndex + 1].id)}
-                    className="rounded-lg bg-erd-charcoal px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-black"
+                    className="min-h-10 rounded-lg bg-erd-charcoal px-3 py-1.5 text-xs font-semibold text-white hover:bg-black"
                   >
                     Sonraki bölge →
                   </button>
                 )}
               </div>
             </div>
+
+            {scopeHelpUsed && (
+              <p className="sw-rise mb-3 rounded-xl border-l-4 border-amber-400 bg-amber-50 px-3 py-2 text-xs leading-snug text-amber-900" role="status">
+                {helpedNames.length > 0 ? (
+                  <>
+                    <strong>{mode === "self" ? "Bu bölgede takmanız gereken: " : "Bu bölgede eksik olan: "}</strong>
+                    {helpedNames.join(", ")}
+                  </>
+                ) : mode === "self" ? (
+                  "Bu görev için bu bölgede takmanız gereken bir şey yok."
+                ) : (
+                  "Bu bölgede eksik yok; boş bırakmak doğru."
+                )}
+              </p>
+            )}
 
             <div className="grid grid-cols-2 gap-2 @xl:grid-cols-3">
               {visible.map((item) => {
@@ -194,13 +217,23 @@ export default function EquipScreen({
                       type="button"
                       onClick={() => onToggle(item.code)}
                       aria-pressed={isSel}
-                      className="flex h-full w-full flex-col items-start gap-1.5 p-3 pr-9 text-left"
+                      className="group flex h-full w-full flex-col items-start gap-1.5 rounded-2xl p-2 pb-3 text-left focus:outline-none focus-visible:ring-4 focus-visible:ring-sky-400/60"
                     >
-                      <span className={`transition-transform ${isSel ? "scale-110" : ""}`}>
-                        <EquipmentGlyph code={item.code} categoryId={item.category_id} size="md" />
+                      <span
+                        className={`flex h-24 w-full items-center justify-center overflow-hidden rounded-xl bg-gradient-to-b p-1.5 transition-colors ${
+                          isSel
+                            ? mode === "self"
+                              ? "from-emerald-100 to-emerald-50"
+                              : "from-red-100 to-red-50"
+                            : "from-slate-200 to-slate-100"
+                        }`}
+                      >
+                        <span className={`flex h-full w-full items-center justify-center transition-transform duration-300 ${isSel ? "scale-110" : "group-hover:scale-105"}`}>
+                          <EquipmentArt code={item.code} categoryId={item.category_id} tone={mode} />
+                        </span>
                       </span>
-                      <span className="text-[13px] font-bold leading-tight text-erd-charcoal">{item.name}</span>
-                      <span className="mt-auto flex flex-wrap gap-1">
+                      <span className="px-1 text-[13px] font-bold leading-tight text-erd-charcoal">{item.name}</span>
+                      <span className="mt-auto flex flex-wrap gap-1 px-1 pr-8">
                         {isWorn && (
                           <span className="rounded-md bg-sky-100 px-1.5 py-0.5 text-[10px] font-bold text-sky-800">Üzerinde</span>
                         )}
@@ -254,8 +287,8 @@ export default function EquipScreen({
               <button
                 type="button"
                 onClick={onFillAll}
-                disabled={tabSolved}
-                className="inline-flex items-center gap-1 font-semibold text-erd-gray underline-offset-2 hover:text-erd-charcoal hover:underline disabled:opacity-40"
+                disabled={allHelpUsed && tabSolved}
+                className="inline-flex min-h-10 items-center gap-1 text-xs font-semibold text-erd-gray underline-offset-2 hover:text-erd-charcoal hover:underline disabled:opacity-40"
               >
                 <Wand2 size={12} /> Tümünü göster {allHelpUsed ? "" : `(−${SOLUTION_FULL_PENALTY})`}
               </button>

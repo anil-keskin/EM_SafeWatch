@@ -27,6 +27,13 @@ export function canReplace(required: string, candidate: string): boolean {
   return !(NOT_REPLACEABLE_BY[required] ?? []).includes(candidate);
 }
 
+const HELMETS = new Set(EQUIPMENT_SUBSTITUTE_GROUPS[0]);
+
+/** Başa aynı anda tek baret takılır. */
+export function isHelmet(code: string): boolean {
+  return HELMETS.has(code);
+}
+
 const GROUP_BY_CODE: Record<string, string> = {};
 for (const group of EQUIPMENT_SUBSTITUTE_GROUPS) {
   const id = group[0];

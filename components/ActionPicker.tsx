@@ -1,21 +1,16 @@
 "use client";
 
 import { useState } from "react";
+import { Check, Lightbulb, Wand2 } from "lucide-react";
 import CardHint from "@/components/CardHint";
-import FamilyStepper from "@/components/FamilyStepper";
-import SolutionAssist from "@/components/SolutionAssist";
-import AppIcon, { IconWatermark } from "@/components/AppIcon";
+import AppIcon from "@/components/AppIcon";
 import { ACTIONS } from "@/content/actions";
 import { TAB_SELECT_CONTEXT, whySelectFor } from "@/content/card-hints";
 import {
   SOLUTION_CATEGORY_PENALTY,
   SOLUTION_FULL_PENALTY,
 } from "@/lib/scoring";
-import {
-  actionCodesInKind,
-  isExactSolved,
-  isScopeSolved,
-} from "@/lib/solutions";
+import { actionCodesInKind, isExactSolved, isScopeSolved } from "@/lib/solutions";
 import { actionKindGlyph } from "@/lib/icon-theme";
 
 interface ActionPickerProps {
@@ -25,26 +20,16 @@ interface ActionPickerProps {
   usedKeys: Set<string>;
   onFillScope: (kind: string) => void;
   onFillAll: () => void;
-  disabled?: boolean;
 }
 
-const KIND_STYLES: Record<string, string> = {
-  gozlem: "bg-[#546E7A]/10 text-[#546E7A]",
-  durdurma: "bg-[#D32F2F]/10 text-[#D32F2F]",
-  bildirim: "bg-[#3D5A80]/10 text-[#3D5A80]",
-  kayit: "bg-[#424242]/10 text-[#424242]",
-};
+const KINDS = [
+  { id: "gozlem", label: "Gözlem" },
+  { id: "durdurma", label: "Durdurma" },
+  { id: "bildirim", label: "Bildirim" },
+  { id: "kayit", label: "Kayıt" },
+] as const;
 
-const KIND_LABELS: Record<string, string> = {
-  gozlem: "Gözlem",
-  durdurma: "Durdurma",
-  bildirim: "Bildirim",
-  kayit: "Kayıt",
-};
-
-const KIND_ORDER = ["gozlem", "durdurma", "bildirim", "kayit"] as const;
-
-/** Müdahale sekmesi: birden fazla aksiyon birlikte seçilebilir. */
+/** Müdahale sekmesi: bütün adımlar tek listede; birden fazlası seçilebilir. */
 export default function ActionPicker({
   selected,
   onToggle,
@@ -52,161 +37,101 @@ export default function ActionPicker({
   usedKeys,
   onFillScope,
   onFillAll,
-  disabled = false,
 }: ActionPickerProps) {
   const selectedSet = new Set(selected);
   const [openInfo, setOpenInfo] = useState<string | null>(null);
-  const [activeKind, setActiveKind] = useState<string>(KIND_ORDER[0]);
-
-  const kindIndex = KIND_ORDER.indexOf(
-    activeKind as (typeof KIND_ORDER)[number]
-  );
-  const inKind = kindIndex >= 0;
-  const nextKind = inKind ? KIND_ORDER[kindIndex + 1] : undefined;
-
-  const goNextKind = () => {
-    setOpenInfo(null);
-    setActiveKind((current) => {
-      const index = KIND_ORDER.indexOf(current as (typeof KIND_ORDER)[number]);
-      if (index < 0 || index >= KIND_ORDER.length - 1) return current;
-      return KIND_ORDER[index + 1];
-    });
-  };
-
-  const goPrevKind = () => {
-    setOpenInfo(null);
-    if (!inKind) {
-      setActiveKind(KIND_ORDER[KIND_ORDER.length - 1]);
-      return;
-    }
-    if (kindIndex > 0) setActiveKind(KIND_ORDER[kindIndex - 1]);
-  };
-
-  const scopeCodes = activeKind === "all" ? [] : actionCodesInKind(activeKind);
+  const allUsed = usedKeys.has("action:all");
   const tabSolved = isExactSolved(selected, correctCodes);
-  const scopeSolved =
-    activeKind !== "all" && isScopeSolved(selected, correctCodes, scopeCodes);
-  const fillAllUsed = usedKeys.has("action:all");
-  const fillUsed =
-    activeKind !== "all" &&
-    (usedKeys.has(`action:kind:${activeKind}`) || fillAllUsed);
-
-  const visible =
-    activeKind === "all"
-      ? ACTIONS
-      : ACTIONS.filter((action) => action.kind === activeKind);
 
   return (
-    <div className="space-y-3">
-      <SolutionAssist
-        fillLabel={activeKind === "all" ? undefined : "SEÇ"}
-        fillAllLabel="HEPSİNİ SEÇ"
-        onFill={
-          activeKind === "all"
-            ? undefined
-            : () => {
-                onFillScope(activeKind);
-                goNextKind();
-              }
-        }
-        onFillAll={() => {
-          onFillAll();
-          setActiveKind("all");
-        }}
-        fillDisabled={disabled || scopeSolved}
-        fillAllDisabled={disabled || tabSolved}
-        fillUsed={fillUsed}
-        fillAllUsed={fillAllUsed}
-        categoryPenalty={SOLUTION_CATEGORY_PENALTY}
-        fullPenalty={SOLUTION_FULL_PENALTY}
-        note="Açık grupta SEÇ o türdeki doğru müdahaleyi işaretler (−1). HEPSİNİ SEÇ tüm doğru adımları yazar ve kesintiyi 8’e tamamlar. Karta sizin tıklamanız puan düşürmez."
-      />
-
-      {inKind && (
-        <FamilyStepper
-          label={KIND_LABELS[activeKind]}
-          index={kindIndex}
-          total={KIND_ORDER.length}
-          nextLabel={nextKind ? KIND_LABELS[nextKind] : undefined}
-          onPrev={goPrevKind}
-          onNext={goNextKind}
-        />
-      )}
-
-      <select
-        value={activeKind}
-        onChange={(e) => {
-          setActiveKind(e.target.value);
-          setOpenInfo(null);
-        }}
-        className="w-full rounded-xl border border-erd-line bg-white px-3.5 py-2.5 text-sm text-erd-charcoal outline-none focus:border-erd-red/50"
-        aria-label="Müdahale grubu"
-      >
-        {KIND_ORDER.map((kind) => (
-          <option key={kind} value={kind}>
-            {KIND_LABELS[kind]}
-          </option>
-        ))}
-        <option value="all">Tüm müdahaleler</option>
-      </select>
-
-      <ul className="space-y-2">
-        {visible.map((action) => {
-          const isSelected = selectedSet.has(action.code);
-          const infoOpen = openInfo === action.code;
-          return (
-            <li
-              key={action.code}
-              className={`relative overflow-hidden rounded-xl border p-3.5 transition-colors ${
-                isSelected
-                  ? "border-erd-red bg-red-50/60"
-                  : "border-erd-line bg-white hover:border-erd-gray/40"
-              }`}
-            >
-              <IconWatermark
-                icon={actionKindGlyph(action.kind).icon}
-                tone={actionKindGlyph(action.kind).tone}
-              />
-              <div className="relative flex items-start gap-3">
-                <button
-                  type="button"
-                  disabled={disabled}
-                  onClick={() => onToggle(action.code)}
-                  aria-pressed={isSelected}
-                  className="flex min-w-0 flex-1 items-start gap-3 text-left disabled:opacity-60"
-                >
-                  <AppIcon
-                    icon={actionKindGlyph(action.kind).icon}
-                    tone={actionKindGlyph(action.kind).tone}
-                    size="sm"
-                  />
-                  <span className="min-w-0">
-                    <span className="flex flex-wrap items-center gap-2">
-                      <span className="text-sm font-semibold text-erd-charcoal">
-                        {action.label}
+    <div className="space-y-5">
+      {KINDS.map((kind) => {
+        const codes = actionCodesInKind(kind.id);
+        const used = allUsed || usedKeys.has(`action:kind:${kind.id}`);
+        const solved = isScopeSolved(selected, correctCodes, codes);
+        const hasCorrect = codes.some((code) => correctCodes.includes(code));
+        const glyph = actionKindGlyph(kind.id);
+        return (
+          <section key={kind.id} aria-labelledby={`kind-${kind.id}`}>
+            <div className="mb-2 flex items-center justify-between gap-2">
+              <h2 id={`kind-${kind.id}`} className="text-sm font-bold text-erd-charcoal">
+                {kind.label}
+              </h2>
+              <button
+                type="button"
+                onClick={() => onFillScope(kind.id)}
+                disabled={used && solved}
+                className="inline-flex min-h-10 items-center gap-1 rounded-lg px-2 text-xs font-semibold text-amber-800 transition-colors hover:bg-amber-50 disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                <Lightbulb size={13} aria-hidden="true" /> Bu grubu göster{" "}
+                {used ? "" : `−${SOLUTION_CATEGORY_PENALTY}`}
+              </button>
+            </div>
+            {used && !hasCorrect && (
+              <p className="sw-rise mb-2 rounded-xl border-l-4 border-amber-400 bg-amber-50 px-3 py-2 text-xs text-amber-900" role="status">
+                Bu senaryoda bu gruptan bir adım gerekmiyor.
+              </p>
+            )}
+            <ul className="grid gap-2 @container sm:grid-cols-2">
+              {ACTIONS.filter((action) => action.kind === kind.id).map((action) => {
+                const isSelected = selectedSet.has(action.code);
+                const infoOpen = openInfo === action.code;
+                return (
+                  <li
+                    key={action.code}
+                    className={`relative rounded-2xl border-2 transition-all duration-200 ${
+                      isSelected
+                        ? "border-erd-red bg-red-50/60 shadow-[0_8px_20px_-14px_rgba(225,37,27,0.9)]"
+                        : "border-transparent bg-white ring-1 ring-erd-line hover:shadow-md"
+                    }`}
+                  >
+                    <button
+                      type="button"
+                      onClick={() => onToggle(action.code)}
+                      aria-pressed={isSelected}
+                      className="flex h-full w-full items-start gap-3 rounded-2xl p-3.5 pr-12 text-left focus:outline-none focus-visible:ring-4 focus-visible:ring-sky-400/60"
+                    >
+                      {isSelected ? (
+                        <span className="sw-pop flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-erd-red text-white" aria-hidden="true">
+                          <Check size={20} strokeWidth={3} />
+                        </span>
+                      ) : (
+                        <AppIcon icon={glyph.icon} tone={glyph.tone} size="sm" />
+                      )}
+                      <span className="min-w-0">
+                        <span className="block text-sm font-semibold text-erd-charcoal">{action.label}</span>
+                        <span className="mt-1 block text-xs leading-snug text-erd-gray">{action.description}</span>
                       </span>
-                      <span className={`sw-badge ${KIND_STYLES[action.kind]}`}>
-                        {KIND_LABELS[action.kind]}
-                      </span>
-                    </span>
-                    <span className="mt-1 block text-xs leading-snug text-erd-gray">
-                      {action.description}
-                    </span>
-                  </span>
-                </button>
-                <CardHint
-                  label={action.label}
-                  context={TAB_SELECT_CONTEXT.action}
-                  why={whySelectFor(action.code)}
-                  open={infoOpen}
-                  onToggle={() => setOpenInfo(infoOpen ? null : action.code)}
-                  onClose={() => setOpenInfo(null)}
-                />
-              </div>
-            </li>
-          );
-        })}
-      </ul>
+                    </button>
+                    <div className="absolute right-2 top-2">
+                      <CardHint
+                        label={action.label}
+                        context={TAB_SELECT_CONTEXT.action}
+                        why={whySelectFor(action.code)}
+                        open={infoOpen}
+                        onToggle={() => setOpenInfo(infoOpen ? null : action.code)}
+                        onClose={() => setOpenInfo(null)}
+                      />
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        );
+      })}
+
+      <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-erd-gray">
+        <span>{selected.length} adım seçildi · (i) açıklamaları puan düşürmez</span>
+        <button
+          type="button"
+          onClick={onFillAll}
+          disabled={allUsed && tabSolved}
+          className="inline-flex min-h-10 items-center gap-1 text-xs font-semibold text-erd-gray underline-offset-2 hover:text-erd-charcoal hover:underline disabled:opacity-50"
+        >
+          <Wand2 size={12} aria-hidden="true" /> Tümünü göster {allUsed ? "" : `(−${SOLUTION_FULL_PENALTY})`}
+        </button>
+      </div>
     </div>
   );
 }

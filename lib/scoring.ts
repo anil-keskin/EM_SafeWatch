@@ -516,7 +516,7 @@ function riskHelpNote(
     );
   }
   if (allAssistUsed) {
-    parts.push("HEPSİNİ BELİRLE otomatik yardımı (−8)");
+    parts.push("“Gerçek riskleri göster” yardımı (−8)");
   }
   return `Tehlike tanımada ${parts.join(" ve ")} kullandınız. Bu bölüme uygulanan yardım etkisi ${penalty} puandır.`;
 }

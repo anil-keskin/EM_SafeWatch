@@ -104,7 +104,7 @@ export default function Header() {
 
         <div className="relative hidden min-w-0 flex-1 overflow-hidden md:block">
           <img
-            src={withBase("/header-safety.jpg")}
+            src={withBase("/header-safety.webp")}
             alt=""
             className="h-full w-full object-cover object-[center_35%]"
           />
@@ -151,6 +151,7 @@ export default function Header() {
             className="flex items-center gap-2 rounded-lg px-2 py-1.5 text-left hover:bg-white/5"
             aria-expanded={open}
             aria-haspopup="menu"
+            aria-label="Profil menüsü"
           >
             <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white/15 text-white">
               <UserRound size={18} strokeWidth={1.7} fill="currentColor" fillOpacity={0.28} />

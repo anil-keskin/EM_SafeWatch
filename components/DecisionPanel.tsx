@@ -59,12 +59,12 @@ const TAB_SHORT: Record<DecisionTab, string> = {
 };
 
 const ASSIST_LINE: Record<DecisionTab, string | null> = {
-  self: "Takıldığınız kartta (i) puan düşürmez. Karta kendiniz tıklamak da sabit kesinti üretmez. TAK aile başına 1, HEPSİNİ TAK kesintiyi 8’e tamamlar.",
+  self: "Karttaki (i) düğmesi puan düşürmez. “Bu bölgeyi göster” bölge başına 1 puan, “Tümünü göster” toplam 8 puan düşürür.",
   contractor:
-    "Takıldığınız kartta (i) puan düşürmez. İŞARETLE yüklenicideki eksiği yazar, ona KKD giydirmez. Aile 1, tüm sekme 8 puanlık yardım etkisidir.",
+    "Karttaki (i) düğmesi puan düşürmez. “Bu bölgeyi göster” yüklenicideki eksiği işaretler (bölge başına 1 puan), “Tümünü göster” toplam 8 puan düşürür.",
   operator: null,
   action:
-    "Takıldığınız kartta (i) puan düşürmez. Karta kendiniz tıklamak kesinti üretmez. SEÇ grup başına 1, HEPSİNİ SEÇ kesintiyi 8’e tamamlar.",
+    "Karttaki (i) düğmesi puan düşürmez. “Bu grubu göster” grup başına 1 puan, “Tümünü göster” toplam 8 puan düşürür.",
 };
 
 export default function DecisionPanel({
@@ -90,13 +90,14 @@ export default function DecisionPanel({
         className="sticky top-[3.75rem] z-30 flex overflow-x-auto md:top-[4.5rem] border-b border-erd-line bg-erd-light/95 backdrop-blur-sm"
       >
         {DECISION_TABS.map((tab) => {
-          const count = tab.id === "operator" ? 0 : answers[tab.id].length;
+          const count = answers[tab.id].length;
           const active = activeTab === tab.id;
           return (
             <button
               key={tab.id}
               type="button"
               onClick={() => onTabChange(tab.id)}
+              aria-current={active ? "true" : undefined}
               className={`relative flex shrink-0 items-center gap-1.5 px-3 py-3 text-xs font-semibold transition-colors sm:px-4 sm:text-sm ${
                 active
                   ? "bg-white text-erd-charcoal"

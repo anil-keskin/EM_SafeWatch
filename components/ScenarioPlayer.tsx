@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { clearDraft, loadDraft, saveDraft } from "@/lib/draft";
+import { isHelmet } from "@/lib/equipment-families";
 import { ClipboardList, HardHat, MessagesSquare, TriangleAlert } from "lucide-react";
 import DialogueStage from "@/components/DialogueStage";
 import { buildDialogue, summarizeDialogue, type DialoguePick } from "@/lib/dialogue";
@@ -10,6 +12,7 @@ import FieldEventModal from "@/components/FieldEventModal";
 import { buildFieldEvent, type FieldEventResult } from "@/lib/field-events";
 import BriefingCard from "@/components/BriefingCard";
 import DecisionPanel, {
+  DECISION_TAB_ORDER,
   decisionTabShort,
   nextDecisionTab,
 } from "@/components/DecisionPanel";
@@ -21,6 +24,7 @@ import { useSafeWatchData, findScenario } from "@/lib/data";
 import { isTimeMachine } from "@/lib/incident";
 import {
   createHazardLayoutSeed,
+  readHazardLayoutSeed,
   scatterHazards,
 } from "@/lib/hazard-layout";
 import { useProgress } from "@/lib/progress";
@@ -50,6 +54,8 @@ import {
 import type { DecisionTab, ScenarioAnswers } from "@/lib/types";
 
 type Step = "brief" | "hazard" | "decide" | "talk";
+const STEP_ORDER: Step[] = ["brief", "hazard", "decide", "talk"];
+const IDLE_EVENT_MS = 25000;
 
 const EMPTY_ANSWERS: ScenarioAnswers = {
   hazards: [],
@@ -74,8 +80,14 @@ export default function ScenarioPlayer({ slug }: { slug: string }) {
   const [eventOpen, setEventOpen] = useState(false);
   const [eventResult, setEventResult] = useState<FieldEventResult | null>(null);
   const [eventAfter, setEventAfter] = useState<"talk" | null>(null);
+  const [reached, setReached] = useState(0);
+  const [picks, setPicks] = useState<DialoguePick[]>([]);
+  const [seenTabs, setSeenTabs] = useState<DecisionTab[]>(["self"]);
+  const [resumed, setResumed] = useState(false);
+  const [restored, setRestored] = useState(false);
   const setStep = (next: Step) => {
     setStepState(next);
+    setReached((prev) => Math.max(prev, STEP_ORDER.indexOf(next)));
     requestAnimationFrame(() => window.scrollTo({ top: 0, behavior: "smooth" }));
   };
   const [answers, setAnswers] = useState<ScenarioAnswers>(EMPTY_ANSWERS);
@@ -90,9 +102,56 @@ export default function ScenarioPlayer({ slug }: { slug: string }) {
   );
   const zone = zones.find((z) => z.id === scenario?.zone_id);
 
+  // Sayfa yenilenirse yarım kalan deneme kaldığı yerden sürer.
   useEffect(() => {
-    setLayoutSeed(createHazardLayoutSeed(slug));
+    const draft = loadDraft(slug);
+    if (draft) {
+      setStepState(draft.step);
+      setReached(draft.reached);
+      setAnswers(draft.answers);
+      setAssist(draft.assist);
+      setUsedKeys(new Set(draft.usedKeys));
+      setActiveTab(draft.activeTab);
+      setSeenTabs(draft.seenTabs);
+      setPicks(draft.picks);
+      setEventResult(draft.eventResult);
+      setResumed(true);
+    }
+    setLayoutSeed(
+      (draft && readHazardLayoutSeed(slug)) || createHazardLayoutSeed(slug)
+    );
+    setRestored(true);
   }, [slug]);
+
+  useEffect(() => {
+    if (!restored || reached === 0) return;
+    saveDraft(slug, {
+      step, reached, answers, assist, usedKeys: [...usedKeys],
+      activeTab, seenTabs, picks, eventResult,
+    });
+  }, [restored, slug, step, reached, answers, assist, usedKeys, activeTab, seenTabs, picks, eventResult]);
+
+  const restart = () => {
+    clearDraft(slug);
+    setAnswers(EMPTY_ANSWERS);
+    setAssist(emptyScenarioAssist());
+    setUsedKeys(new Set());
+    setActiveTab("self");
+    setSeenTabs(["self"]);
+    setPicks([]);
+    setEventResult(null);
+    setEventOpen(false);
+    setEventAfter(null);
+    setReached(0);
+    setResumed(false);
+    setLayoutSeed(createHazardLayoutSeed(slug));
+    setStep("brief");
+  };
+
+  const openTab = (tab: DecisionTab) => {
+    setActiveTab(tab);
+    setSeenTabs((prev) => (prev.includes(tab) ? prev : [...prev, tab]));
+  };
 
   // "Durum değişti!": hazırlıkta 4 seçimden sonra ya da 25 sn hareketsizlikte bir kez.
   const selectionCount =
@@ -107,8 +166,18 @@ export default function ScenarioPlayer({ slug }: { slug: string }) {
       setEventOpen(true);
       return;
     }
-    const t = window.setTimeout(() => setEventOpen(true), 25000);
-    return () => window.clearTimeout(t);
+    // Gerçek hareketsizlik: okuyan, kaydıran ya da kart gezen oyuncu bölünmez.
+    let t = window.setTimeout(() => setEventOpen(true), IDLE_EVENT_MS);
+    const rearm = () => {
+      window.clearTimeout(t);
+      t = window.setTimeout(() => setEventOpen(true), IDLE_EVENT_MS);
+    };
+    const events = ["pointerdown", "pointermove", "keydown", "scroll"] as const;
+    events.forEach((name) => window.addEventListener(name, rearm, { passive: true, capture: true }));
+    return () => {
+      window.clearTimeout(t);
+      events.forEach((name) => window.removeEventListener(name, rearm, { capture: true }));
+    };
   }, [step, hasFieldEvent, eventResult, eventOpen, selectionCount]);
 
   const sceneHazards = useMemo(() => {
@@ -132,10 +201,20 @@ export default function ScenarioPlayer({ slug }: { slug: string }) {
       return;
     }
     const wasSelected = answers[tab].includes(code);
-    setAnswers((prev) => ({ ...prev, [tab]: toggle(prev[tab], code) }));
-    setAssist((prev) =>
-      patchRole(prev, tab, applyManualToggle(roleOf(prev, tab), code, wasSelected))
-    );
+    // Aynı anda tek baret takılır: yenisi eskisinin yerine geçer.
+    const swapped =
+      tab === "self" && !wasSelected && isHelmet(code)
+        ? answers.self.filter(isHelmet)
+        : [];
+    setAnswers((prev) => ({
+      ...prev,
+      [tab]: toggle(prev[tab].filter((c) => !swapped.includes(c)), code),
+    }));
+    setAssist((prev) => {
+      let role = roleOf(prev, tab);
+      for (const old of swapped) role = applyManualToggle(role, old, true);
+      return patchRole(prev, tab, applyManualToggle(role, code, wasSelected));
+    });
   };
 
   const handleHazardToggle = (code: string) => {
@@ -157,17 +236,25 @@ export default function ScenarioPlayer({ slug }: { slug: string }) {
     proceedToTalk();
   };
 
-  const handleEvaluate = (picks: DialoguePick[] = []) => {
+  const handleEvaluate = (finalPicks: DialoguePick[] = []) => {
     if (!isScenarioScorable(scenario)) return;
     const result = evaluateScenario(
       scenario,
       answers,
       assist,
       equipment,
-      picks.length > 0 ? summarizeDialogue(dialogueRounds, picks) : undefined,
+      // Atlanan turlar puana girmez; verilmiş cevaplar girer.
+      finalPicks.length > 0
+        ? summarizeDialogue(
+            dialogueRounds.filter((r) => finalPicks.some((p) => p.roundId === r.id)),
+            finalPicks
+          )
+        : undefined,
       eventResult ?? undefined
     );
     recordResult(scenario, result);
+    clearDraft(slug);
+    setRestored(false);
     router.push(`/sonuc/${scenario.slug}`);
   };
 
@@ -233,8 +320,7 @@ export default function ScenarioPlayer({ slug }: { slug: string }) {
   };
 
   const handleNextTab = () => {
-    const next = nextDecisionTab(activeTab);
-    setActiveTab(next);
+    openTab(nextDecisionTab(activeTab));
     requestAnimationFrame(() => {
       document
         .getElementById("decision-panel")
@@ -246,12 +332,16 @@ export default function ScenarioPlayer({ slug }: { slug: string }) {
 
   const totalSelections =
     answers.self.length + answers.contractor.length + answers.action.length;
+  const unseenTabs = DECISION_TAB_ORDER.filter((tab) => !seenTabs.includes(tab));
+  const isLastTab =
+    activeTab === DECISION_TAB_ORDER[DECISION_TAB_ORDER.length - 1];
+  const readyToFinish = isLastTab || unseenTabs.length === 0;
 
   return (
     <div className="space-y-4">
       <div className="flex items-center gap-2">
         <div className="min-w-0 flex-1">
-          <StepBar step={step} onStep={setStep} />
+          <StepBar step={step} reached={reached} onStep={setStep} />
         </div>
         {step !== "brief" && (
           <HintButton
@@ -270,6 +360,18 @@ export default function ScenarioPlayer({ slug }: { slug: string }) {
           />
         )}
       </div>
+
+      {resumed && (
+        <div className="sw-rise flex flex-wrap items-center gap-x-3 gap-y-1 rounded-xl border border-sky-200 bg-sky-50 px-4 py-2.5 text-sm text-sky-900" role="status">
+          <span className="min-w-0 flex-1">Yarım kalan denemeniz açıldı; kaldığınız yerden devam edebilirsiniz.</span>
+          <button type="button" onClick={restart} className="min-h-9 rounded-lg px-2 font-semibold underline underline-offset-2">
+            Baştan başla
+          </button>
+          <button type="button" onClick={() => setResumed(false)} className="min-h-9 rounded-lg px-2 font-semibold">
+            Tamam
+          </button>
+        </div>
+      )}
 
       {step === "brief" && (
         <>
@@ -316,8 +418,14 @@ export default function ScenarioPlayer({ slug }: { slug: string }) {
         <div className="mx-auto max-w-3xl">
           <DialogueStage
             rounds={dialogueRounds}
-            onFinish={(picks) => handleEvaluate(picks)}
-            onSkip={() => handleEvaluate()}
+            picks={picks}
+            onPick={(pick) =>
+              setPicks((prev) =>
+                prev.some((p) => p.roundId === pick.roundId) ? prev : [...prev, pick]
+              )
+            }
+            onFinish={() => handleEvaluate(picks)}
+            onSkip={() => handleEvaluate(picks)}
           />
         </div>
       )}
@@ -388,7 +496,7 @@ export default function ScenarioPlayer({ slug }: { slug: string }) {
               {scenario.hazards.length > 0 && (
                 <div className="mt-4">
                   <SolutionAssist
-                    fillAllLabel="HEPSİNİ BELİRLE"
+                    fillAllLabel="Gerçek riskleri göster"
                     onFillAll={handleFillHazards}
                     fillAllDisabled={isExactSolved(
                       answers.hazards,
@@ -397,7 +505,7 @@ export default function ScenarioPlayer({ slug }: { slug: string }) {
                     fillAllUsed={usedKeys.has("hazards:all")}
                     categoryPenalty={0}
                     fullPenalty={ALL_ASSIST_PENALTY}
-                    note="Yanlış (sahada olmayan) riski seçmek puan düşürür. HEPSİNİ BELİRLE gerçek riskleri otomatik seçer (−8). Sağ üstteki İpucu düğmesi ayrıdır (−2 / −3 / −5); risk yardımının tavanı 15 puandır."
+                    note="Yanlış (sahada olmayan) riski seçmek puan düşürür. “Gerçek riskleri göster” hepsini sizin yerinize işaretler (−8). Sağ üstteki İpucu düğmesi ayrıdır (−2 / −3 / −5); risk yardımının tavanı 15 puandır."
                   />
                 </div>
               )}
@@ -460,7 +568,7 @@ export default function ScenarioPlayer({ slug }: { slug: string }) {
               </div>
               <DecisionPanel
                 activeTab={activeTab}
-                onTabChange={setActiveTab}
+                onTabChange={openTab}
                 answers={answers}
                 onToggle={handleToggle}
                 categories={categories}
@@ -472,30 +580,34 @@ export default function ScenarioPlayer({ slug }: { slug: string }) {
                 onFillTab={handleFillTab}
               />
 
-              <div className="sw-card sticky bottom-[4.5rem] z-20 flex flex-wrap items-center gap-2 p-3 shadow-lg sm:gap-3 sm:p-4 md:bottom-4">
-                <div className="min-w-0 flex-1">
+              <div className="sw-card sticky bottom-[calc(3.75rem+env(safe-area-inset-bottom))] z-20 flex flex-wrap items-center gap-2 p-2 shadow-lg sm:gap-3 sm:p-4 md:bottom-4">
+                <div className={`min-w-0 flex-1 ${scorable ? "hidden sm:block" : ""}`}>
                   <p className="text-sm font-semibold text-erd-charcoal">
-                    {scorable
-                      ? "Değerlendirmeye hazır mısınız?"
-                      : "Bu senaryo henüz puanlanamaz"}
+                    {!scorable
+                      ? "Bu senaryo henüz puanlanamaz"
+                      : unseenTabs.length > 0
+                        ? `Bakmadığınız sekme: ${unseenTabs.map(decisionTabShort).join(", ")}`
+                        : "Sahada konuşmaya hazırsınız"}
                   </p>
                   <p className="hidden text-xs text-erd-gray sm:block">
                     {scorable
-                      ? `${totalSelections} karar, ${answers.hazards.length} risk işaretlemesi yaptınız. Değerlendirme sonunda oyun bitmez; tekrar deneyebilirsiniz.`
+                      ? `${totalSelections} karar, ${answers.hazards.length} risk işaretlediniz. Sonuçtan sonra tekrar deneyebilirsiniz.`
                       : "Görev içeriği henüz doldurulmamış. Puan şişmesini önlemek için değerlendirme kapalıdır."}
                   </p>
                 </div>
-                <div className="flex w-full shrink-0 flex-wrap gap-2 sm:w-auto">
+                <div className="flex w-full shrink-0 gap-2 sm:w-auto">
+                  {!isLastTab && (
+                    <button
+                      type="button"
+                      className={`${readyToFinish ? "sw-btn-ghost" : "sw-btn-primary order-2"} min-h-11 flex-1 px-3 py-2.5 text-sm sm:flex-none`}
+                      onClick={handleNextTab}
+                    >
+                      Sıradaki: {decisionTabShort(nextDecisionTab(activeTab))}
+                    </button>
+                  )}
                   <button
                     type="button"
-                    className="sw-btn-ghost flex-1 px-3 py-2.5 text-sm sm:flex-none"
-                    onClick={handleNextTab}
-                  >
-                    Sıradaki · {decisionTabShort(nextDecisionTab(activeTab))}
-                  </button>
-                  <button
-                    type="button"
-                    className="sw-btn-primary flex-1 py-2.5 disabled:cursor-not-allowed disabled:opacity-50 sm:flex-none"
+                    className={`${readyToFinish ? "sw-btn-primary" : "sw-btn-ghost"} min-h-11 flex-1 px-3 py-2.5 disabled:cursor-not-allowed disabled:opacity-50 sm:flex-none`}
                     onClick={handleDecideNext}
                     disabled={!scorable}
                   >
@@ -513,9 +625,12 @@ export default function ScenarioPlayer({ slug }: { slug: string }) {
 
 function StepBar({
   step,
+  reached,
   onStep,
 }: {
   step: Step;
+  /** Ulaşılan en ileri adım; daha ilerisi sırası gelmeden açılmaz. */
+  reached: number;
   onStep: (s: Step) => void;
 }) {
   const steps: Array<{ id: Step; label: string; icon: typeof ClipboardList }> = [
@@ -524,7 +639,6 @@ function StepBar({
     { id: "decide", label: "3. Hazırlık ve Denetim", icon: HardHat },
     { id: "talk", label: "4. Saha Diyaloğu", icon: MessagesSquare },
   ];
-  const currentIndex = steps.findIndex((s) => s.id === step);
   const navRef = useRef<HTMLElement>(null);
 
   // Mobilde aktif adım görünür kalsın (yatay kaydırma, sayfa kaydırılmaz).
@@ -535,18 +649,21 @@ function StepBar({
   }, [step]);
 
   return (
-    <nav ref={navRef} className="flex gap-1.5 overflow-x-auto">
+    <nav ref={navRef} aria-label="Senaryo adımları" className="flex gap-1.5 overflow-x-auto">
       {steps.map((s, index) => {
         const active = s.id === step;
-        const visited = index <= currentIndex;
+        const visited = index <= reached;
         const Icon = s.icon;
         return (
           <button
             key={s.id}
             type="button"
             onClick={() => onStep(s.id)}
+            disabled={!visited}
+            aria-current={active ? "step" : undefined}
+            title={visited ? undefined : "Önce sıradaki adımı tamamlayın"}
             data-active={active}
-            className={`flex shrink-0 items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors ${
+            className={`flex min-h-9 shrink-0 items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs disabled:cursor-not-allowed font-semibold transition-colors ${
               active
                 ? "bg-erd-red text-white"
                 : visited

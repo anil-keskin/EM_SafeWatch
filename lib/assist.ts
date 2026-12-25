@@ -237,23 +237,21 @@ export function equipmentAssistNote(input: {
   if (penalty <= 0) return null;
 
   if (indirectFullAssist) {
-    return "Tüm koruma ailelerini TAK yardımıyla tamamladığınız için bu bölüm, HEPSİNİ TAK düzeyinde otomatik yardım olarak değerlendirilmiştir.";
+    return "Bütün bölgelerde “Bu bölgeyi göster” yardımını kullandığınız için bu bölüm “Tümünü göster” düzeyinde yardım sayıldı.";
   }
 
   if (liveManualCount > 0 && takCount > 0) {
     const card =
       liveManualCount === 1 ? "Bir ekipmanı" : `${liveManualCount} ekipmanı`;
-    return `${card} bağımsız seçtiniz; diğer ${takCount} koruma ailesinde TAK yardımından yararlandınız. Yardım etkisi ${penalty} puandır.`;
+    return `${card} bağımsız seçtiniz; diğer ${takCount} bölgede “Bu bölgeyi göster” yardımından yararlandınız. Yardım etkisi ${penalty} puandır.`;
   }
 
   if (allAssistUsed) {
-    const verb = input.tab === "self" ? "HEPSİNİ TAK" : "HEPSİNİ İŞARETLE";
-    return `Bu bölümde ${verb} yardımını kullandınız. Teknik sonuca ${penalty} puanlık yardım etkisi uygulanmıştır.`;
+    return `Bu bölümde “Tümünü göster” yardımını kullandınız. Teknik sonuca ${penalty} puanlık yardım etkisi uygulanmıştır.`;
   }
 
   if (takCount > 0) {
-    const verb = input.tab === "self" ? "TAK" : "İŞARETLE";
-    return `Donanım seçiminde ${takCount} koruma ailesinde ${verb} yardımını kullandınız. Teknik sonucunuza ${penalty} puanlık yardım etkisi uygulanmıştır.`;
+    return `Donanım seçiminde ${takCount} bölgede “Bu bölgeyi göster” yardımını kullandınız. Teknik sonucunuza ${penalty} puanlık yardım etkisi uygulanmıştır.`;
   }
 
   return null;
@@ -270,16 +268,16 @@ export function actionAssistNote(input: {
     input;
   if (penalty <= 0) return null;
   if (indirectFullAssist) {
-    return "Tüm müdahale gruplarını SEÇ yardımıyla tamamladığınız için bu bölüm, HEPSİNİ SEÇ düzeyinde otomatik yardım olarak değerlendirilmiştir.";
+    return "Bütün müdahale gruplarında “Bu grubu göster” yardımını kullandığınız için bu bölüm “Tümünü göster” düzeyinde yardım sayıldı.";
   }
   if (liveManualCount > 0 && takCount > 0) {
-    return `Müdahale adımlarından ${liveManualCount} tanesini bağımsız seçtiniz; ${takCount} grupta SEÇ yardımından yararlandınız. Yardım etkisi ${penalty} puandır.`;
+    return `Müdahale adımlarından ${liveManualCount} tanesini bağımsız seçtiniz; ${takCount} grupta “Bu grubu göster” yardımından yararlandınız. Yardım etkisi ${penalty} puandır.`;
   }
   if (allAssistUsed) {
-    return `Müdahale sekmesinde HEPSİNİ SEÇ yardımını kullandınız. Kontrollük sonucuna ${penalty} puanlık yardım etkisi uygulanmıştır.`;
+    return `Müdahale sekmesinde “Tümünü göster” yardımını kullandınız. Kontrollük sonucuna ${penalty} puanlık yardım etkisi uygulanmıştır.`;
   }
   if (takCount > 0) {
-    return `Müdahale seçiminde ${takCount} grupta SEÇ yardımını kullandınız. Kontrollük sonucuna ${penalty} puanlık yardım etkisi uygulanmıştır.`;
+    return `Müdahale seçiminde ${takCount} grupta “Bu grubu göster” yardımını kullandınız. Kontrollük sonucuna ${penalty} puanlık yardım etkisi uygulanmıştır.`;
   }
   return null;
 }

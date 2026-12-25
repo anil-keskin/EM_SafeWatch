@@ -164,7 +164,7 @@ export default function HazardScene({
                         ${ring} ${!isSelected && !revealed && hovered !== hazard.code ? "sw-hotspot-idle" : ""}
                         ${hovered === hazard.code ? "z-10 scale-125 ring-4 ring-white/60" : ""}`}
             aria-pressed={isSelected}
-            aria-label={revealed ? hazard.label : "İncelenmemiş risk noktası"}
+            aria-label={revealed ? hazard.label : `${index + 1}. nokta: ${hazard.label}`}
           >
             <span className="flex h-10 w-10 items-center justify-center sm:h-11 sm:w-11">
               {revealed ? (

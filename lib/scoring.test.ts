@@ -240,7 +240,7 @@ describe("evaluateScenario puan dağılımı", () => {
     expect(result.breakdown?.selfIndirectFull).toBe(true);
     expect(result.sections.self.baseScore).toBe(20);
     expect(result.sections.self.rawScore).toBe(12);
-    expect(result.breakdown?.technicalNotes.some((n) => n.includes("HEPSİNİ TAK düzeyinde"))).toBe(
+    expect(result.breakdown?.technicalNotes.some((n) => n.includes("“Tümünü göster” düzeyinde"))).toBe(
       true
     );
   });

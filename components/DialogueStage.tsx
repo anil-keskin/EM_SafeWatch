@@ -18,26 +18,41 @@ type Phase = "typing" | "choose" | "answered" | "reply";
  */
 export default function DialogueStage({
   rounds,
+  picks,
+  onPick,
   onFinish,
   onSkip,
 }: {
   rounds: DialogueRound[];
-  onFinish: (picks: DialoguePick[]) => void;
+  /** Verilmiş cevaplar üst bileşende durur; adımlar arası gezinmek cevabı sıfırlamaz. */
+  picks: DialoguePick[];
+  onPick: (pick: DialoguePick) => void;
+  onFinish: () => void;
   onSkip: () => void;
 }) {
-  const [index, setIndex] = useState(0);
+  const [index, setIndex] = useState(() => {
+    const open = rounds.findIndex((r) => !picks.some((p) => p.roundId === r.id));
+    return open < 0 ? Math.max(0, rounds.length - 1) : open;
+  });
   const [phase, setPhase] = useState<Phase>("typing");
-  const [picks, setPicks] = useState<DialoguePick[]>([]);
   const endRef = useRef<HTMLDivElement>(null);
+  // Bütün turlar cevaplanmışken adıma dönülürse son cevap ve devam düğmesi görünür.
+  const [answeredOnEntry] = useState(
+    () => rounds.length > 0 && rounds.every((r) => picks.some((p) => p.roundId === r.id))
+  );
   const round = rounds[index];
   const pick = picks.find((p) => p.roundId === round?.id);
   const option = round?.options.find((o) => o.id === pick?.optionId);
 
   useEffect(() => {
+    if (answeredOnEntry) {
+      setPhase("reply");
+      return;
+    }
     setPhase("typing");
     const t = window.setTimeout(() => setPhase("choose"), 900);
     return () => window.clearTimeout(t);
-  }, [index]);
+  }, [index, answeredOnEntry]);
 
   useEffect(() => {
     if (phase !== "answered") return;
@@ -58,11 +73,7 @@ export default function DialogueStage({
   const choose = (optionId: string, verdict: Verdict) => {
     if (pick || phase !== "choose") return;
     // Çift tıklamada aynı tura ikinci cevap yazılmaz.
-    setPicks((prev) =>
-      prev.some((p) => p.roundId === round.id)
-        ? prev
-        : [...prev, { roundId: round.id, optionId, verdict }]
-    );
+    onPick({ roundId: round.id, optionId, verdict });
     setPhase("answered");
   };
 
@@ -183,12 +194,12 @@ export default function DialogueStage({
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-2 border-t border-erd-line px-5 py-3">
-        <button type="button" onClick={onSkip} className="text-xs font-semibold text-erd-gray hover:text-erd-charcoal hover:underline">
+        <button type="button" onClick={onSkip} className="min-h-11 px-1 text-xs font-semibold text-erd-gray hover:text-erd-charcoal hover:underline">
           Diyaloğu atla, değerlendir
         </button>
         {phase === "reply" &&
           (last ? (
-            <button type="button" onClick={() => onFinish(picks)} className="sw-btn-primary">
+            <button type="button" onClick={onFinish} className="sw-btn-primary">
               Değerlendirmeyi gör
             </button>
           ) : (

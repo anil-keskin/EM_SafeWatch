@@ -16,9 +16,9 @@ import type { EquipmentItem } from "@/lib/types";
 
 type Layer = "back" | "suit" | "over" | "head" | "hat" | "top";
 type Piece = { layer: Layer; draw: (t: Tone) => ReactNode };
-type Tone = "self" | "contractor" | "operator";
+export type Tone = "self" | "contractor" | "operator";
 
-const SUITS: Record<string, { body: string; leg: string; trim?: string }> = {
+export const SUITS: Record<string, { body: string; leg: string; trim?: string }> = {
   standart_is_kiyafeti: { body: "#475569", leg: "#334155" },
   fr_kiyafet: { body: "#1e3a8a", leg: "#1e3a8a", trim: "#e5e7eb" },
   aluminize_giysi: { body: "#cbd5e1", leg: "#94a3b8", trim: "#f8fafc" },
@@ -50,7 +50,7 @@ const GloveShape = ({ fill, cuff, long }: { fill: string; cuff: string; long?: b
   </>
 );
 
-const PIECES: Record<string, Piece> = {
+export const PIECES: Record<string, Piece> = {
   /* ---- baş ---- */
   baret_en397: { layer: "hat", draw: (t) => <Helmet t={t} /> },
   baret_jugular: {
@@ -448,7 +448,8 @@ export default function WorkerAvatar({
     }))
     .filter((x) => x.worn > 0 || x.flagged > 0);
 
-  const suitCode = wornDrawn.find((c) => c in SUITS);
+  // Son giyilen elbise en üstte görünür.
+  const suitCode = wornDrawn.filter((c) => c in SUITS).at(-1);
   const suit = suitCode ? SUITS[suitCode] : null;
   const skin = "#e8cdb5";
   const jacket = suit?.body ?? (tone === "contractor" ? "#6b7280" : tone === "operator" ? "#64748b" : "#94a3b8");
@@ -489,7 +490,7 @@ export default function WorkerAvatar({
               : "bg-gradient-to-b from-sky-50 via-white to-erd-light ring-erd-line"
         }`}
       >
-        <svg viewBox="0 0 200 340" className="h-auto w-full" role="img" aria-label={caption}>
+        <svg viewBox="0 0 200 340" className="h-auto w-full" role={onZone ? "group" : "img"} aria-label={caption}>
           {/* zemin: uyarı bandı */}
           <defs>
             <pattern id="wa-stripe" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">

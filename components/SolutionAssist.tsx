@@ -41,10 +41,10 @@ export default function SolutionAssist({
           <button
             type="button"
             onClick={onFill}
-            disabled={fillDisabled || fillUsed}
+            disabled={fillUsed && fillDisabled}
             className="sw-btn-ghost px-3 py-2 text-xs disabled:cursor-not-allowed disabled:opacity-50"
           >
-            {fillUsed ? "Aile çözüldü" : fillLabel}
+            {fillLabel}
             {!fillUsed && categoryPenalty > 0 && (
               <span className="font-medium text-erd-gray">−{categoryPenalty}</span>
             )}
@@ -53,17 +53,17 @@ export default function SolutionAssist({
         <button
           type="button"
           onClick={onFillAll}
-          disabled={fillAllDisabled || fillAllUsed}
+          disabled={fillAllUsed && fillAllDisabled}
           className="sw-btn-dark px-3 py-2 text-xs disabled:cursor-not-allowed disabled:opacity-50"
         >
-          {fillAllUsed ? "Çözüm uygulandı" : fillAllLabel}
+          {fillAllUsed && fillAllDisabled ? "Cevaplar gösterildi" : fillAllLabel}
           {!fillAllUsed && fullPenalty > 0 && (
             <span className="font-medium text-white/70">−{fullPenalty}</span>
           )}
         </button>
       </div>
       <details className="group ml-auto text-[11px] text-erd-gray">
-        <summary className="flex h-6 w-6 cursor-pointer list-none items-center justify-center rounded-full border border-erd-line bg-white font-bold text-erd-gray hover:text-erd-charcoal" aria-label="Yardım puanı nasıl hesaplanır?">
+        <summary className="flex h-9 w-9 cursor-pointer list-none items-center justify-center rounded-full border border-erd-line bg-white font-bold text-erd-gray hover:text-erd-charcoal" aria-label="Yardım puanı nasıl hesaplanır?">
           ?
         </summary>
         <p className="mt-2 max-w-md leading-snug">{note}</p>

@@ -88,10 +88,10 @@ export default function CardHint({
           event.stopPropagation();
           onToggle();
         }}
-        className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full border bg-white transition-colors ${
+        className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full border bg-white transition-colors ${
           open
             ? "border-[#D32F2F] text-[#D32F2F]"
-            : "border-erd-line text-[#546E7A] hover:border-erd-gray hover:text-erd-charcoal"
+            : "border-erd-line text-[#546E7A] shadow-sm hover:border-erd-gray hover:text-erd-charcoal"
         }`}
         aria-expanded={open}
         aria-haspopup="dialog"

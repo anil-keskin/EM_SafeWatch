@@ -238,7 +238,7 @@ export default function HomePage() {
               const g = tabGlyph(item.id);
               return (
                 <li key={item.id} className="relative rounded-2xl border border-erd-line bg-white p-4">
-                  <span className="absolute right-4 top-3 text-3xl font-black text-erd-line">{item.num}</span>
+                  <span aria-hidden="true" className="absolute right-4 top-3 text-3xl font-black text-slate-500">{item.num}</span>
                   <AppIcon icon={g.icon} tone={g.tone} size="md" />
                   <h3 className="mt-3 text-sm font-bold text-erd-charcoal">{item.title}</h3>
                   <p className="mt-1 text-xs leading-relaxed text-erd-gray">{item.body}</p>

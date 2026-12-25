@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Clock, ShieldAlert, ShieldCheck, Siren, TriangleAlert } from "lucide-react";
+import { Clock, ShieldAlert, ShieldCheck, Siren, TriangleAlert, Volume2, VolumeX } from "lucide-react";
 import { resolveFieldEvent, type EventVerdict, type FieldEvent, type FieldEventResult } from "@/lib/field-events";
 
 const UI: Record<EventVerdict, { label: string; cls: string; Icon: typeof ShieldCheck }> = {
@@ -10,6 +10,16 @@ const UI: Record<EventVerdict, { label: string; cls: string; Icon: typeof Shield
   zayif: { label: "Riskli karar", cls: "bg-red-500/15 text-red-100 border-red-400/40", Icon: TriangleAlert },
   gecikme: { label: "Süre doldu", cls: "bg-red-500/15 text-red-100 border-red-400/40", Icon: Clock },
 };
+
+const MUTE_KEY = "safewatch:alarm-muted";
+
+function readMuted(): boolean {
+  try {
+    return localStorage.getItem(MUTE_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
 
 /** Kısa iki tonlu alarm sesi (WebAudio). Desteklenmezse sessiz geçer. */
 function playAlarm() {
@@ -49,8 +59,52 @@ export default function FieldEventModal({
   const [left, setLeft] = useState(event.seconds);
   const [result, setResult] = useState<FieldEventResult | null>(null);
 
+  const [muted, setMuted] = useState(false);
+  const panelRef = useRef<HTMLDivElement>(null);
+
   useEffect(() => {
-    playAlarm();
+    const off = readMuted();
+    setMuted(off);
+    if (!off) playAlarm();
+  }, []);
+
+  const toggleMuted = () => {
+    const next = !muted;
+    setMuted(next);
+    try {
+      localStorage.setItem(MUTE_KEY, next ? "1" : "0");
+    } catch {
+      /* tercih kaydedilemezse yalnızca bu pencerede geçerli */
+    }
+  };
+
+  // Pencere açıkken odak ve kaydırma pencerede kalır, kapanınca eski yere döner.
+  useEffect(() => {
+    const previous = document.activeElement as HTMLElement | null;
+    const overflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    panelRef.current?.focus();
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Tab" || !panelRef.current) return;
+      const items = panelRef.current.querySelectorAll<HTMLElement>("button:not(:disabled)");
+      if (items.length === 0) return;
+      const first = items[0];
+      const last = items[items.length - 1];
+      const active = document.activeElement;
+      if (e.shiftKey && (active === first || active === panelRef.current)) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && active === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    };
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.body.style.overflow = overflow;
+      previous?.focus?.({ preventScroll: true });
+    };
   }, []);
 
   useEffect(() => {
@@ -80,7 +134,7 @@ export default function FieldEventModal({
   return (
     <div className="fixed inset-0 z-[60] flex items-end justify-center bg-black/70 p-3 backdrop-blur-sm sm:items-center" role="alertdialog" aria-modal="true" aria-labelledby="fe-title">
       <div className="sw-pop pointer-events-none fixed inset-0 border-[6px] border-erd-red/70 sw-flag" aria-hidden />
-      <div className="relative w-full max-w-xl overflow-hidden rounded-3xl bg-[#14161d] text-white shadow-2xl ring-1 ring-white/10">
+      <div ref={panelRef} tabIndex={-1} className="relative max-h-[calc(100dvh-1.5rem)] w-full max-w-xl overflow-y-auto rounded-3xl outline-none bg-[#14161d] text-white shadow-2xl ring-1 ring-white/10">
         <div className="flex items-center justify-between gap-3 bg-gradient-to-r from-erd-red to-[#9b1810] px-5 py-3">
           <div className="flex items-center gap-2.5">
             <Siren size={22} className="sw-flag" />
@@ -89,6 +143,15 @@ export default function FieldEventModal({
               <h2 id="fe-title" className="text-lg font-black leading-tight">{event.title}</h2>
             </div>
           </div>
+          <button
+            type="button"
+            onClick={toggleMuted}
+            aria-pressed={muted}
+            aria-label={muted ? "Alarm sesini aç" : "Alarm sesini kapat"}
+            className="ml-auto flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-black/20 hover:bg-black/35"
+          >
+            {muted ? <VolumeX size={18} /> : <Volume2 size={18} />}
+          </button>
           {!result && (
             <div className="relative h-14 w-14 shrink-0" aria-label={`${Math.ceil(left)} saniye`}>
               <svg viewBox="0 0 50 50" className="h-full w-full -rotate-90">

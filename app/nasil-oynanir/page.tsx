@@ -37,7 +37,7 @@ const RULES = [
   },
   {
     title: "Kart rehberi ve kademeli ipucu ayrıdır",
-    body: "Hazırlık panelindeki (i) hangi durumda seçeceğinizi anlatır, puanınızı düşürmez. Karta kendiniz tıklamak da sabit kesinti üretmez. TAK / İŞARETLE / SEÇ her özgün aile için 1 puan; HEPSİNİ TAK / SEÇ / BELİRLE kesintiyi 8’e tamamlar (TAK toplamına eklenmez). Tüm aileleri yalnızca TAK ile ve hiç manuel seçim olmadan bitirmek de 8 sayılır. Senaryo ipuçları 2 + 3 + 5 puandır (en fazla 10); HEPSİNİ BELİRLE ile birlikte risk yardımı en fazla 15’tir.",
+    body: "Hazırlık panelindeki (i) hangi durumda seçeceğinizi anlatır, puanınızı düşürmez. “Bu bölgeyi göster” ve “Bu grubu göster” her kullanımda 1 puan, “Tümünü göster” o sekmede toplam 8 puan düşürür. Senaryo ipuçları 2 + 3 + 5 puandır; “Gerçek riskleri göster” ile birlikte risk yardımı en fazla 15 puan düşürür.",
   },
   {
     title: "Gereksiz KKD de bir uygunsuzluktur",
@@ -62,14 +62,14 @@ const STEPS: Array<{
   {
     step: "2",
     title: "Tehlike Tanıma",
-    body: "Sahnedeki risk noktalarını işaretlersiniz. Bazı noktalar bilinçli olarak sahte konulmuştur. Noktaya sizin tıklamanız kesinti üretmez. Takılırsanız HEPSİNİ BELİRLE gerçek noktaları işaretler (−8). İpucu kademeleri ayrıdır.",
+    body: "Sahnedeki risk noktalarını işaretlersiniz. Bazı noktalar bilinçli olarak sahte konulmuştur. Takılırsanız “Gerçek riskleri göster” doğruları işaretler (−8) ya da İpucu düğmesini kullanırsınız.",
     icon: TriangleAlert,
     tone: "risk",
   },
   {
     step: "3",
     title: "Hazırlık ve Denetim",
-    body: "Dört karar sekmesini doldurursunuz: kendi donanımınız (20), yüklenicideki eksikler (20), işletmedeki gözlem ve müdahale kararınız (25). İşletme sekmesi giydirme, işaretleme ve bağımsız puan değildir; yalnızca incelemedir. Durdurma kartı yalnızca müteahhit içindir. Her sekmede koruma ailelerini İleri ile sırayla gezersiniz. (i) rehberdir, puan düşürmez.",
+    body: "Dört karar sekmesini doldurursunuz: kendi donanımınız (20), yüklenicideki eksikler (20), işletmedeki gözlem ve müdahale kararınız (25). Karakterin vücuduna ya da bölge düğmelerine dokunarak kartları açarsınız. İşletme sekmesi puana girmez; tespitleriniz tutanakta yer alır. İşi durdurma yetkiniz yalnızca müteahhit içindir.",
     icon: HardHat,
     tone: "kkd",
   },
@@ -200,7 +200,7 @@ export default function NasilOynanirPage() {
             </p>
             <p className="mt-1 text-xs leading-snug text-erd-gray">
               35 + 20 + 20 + 25 = 100. Yanlış veya gereksiz seçim teknik
-              doğruluğu düşürür; TAK / HEPSİNİ TAK ayrı bir yardım etkisidir.
+              doğruluğu düşürür; “göster” düğmeleri ayrı bir yardım etkisidir.
               İkisi aynı şey sayılmaz.
             </p>
           </div>

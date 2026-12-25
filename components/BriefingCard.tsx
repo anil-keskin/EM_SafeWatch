@@ -94,17 +94,18 @@ export default function BriefingCard({
                   className="sw-rise flex gap-3 rounded-xl border border-erd-line bg-white px-3.5 py-2.5"
                   style={{ animationDelay: `${120 + i * 70}ms` }}
                 >
-                  <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${field.tint}`}>
-                    <field.icon size={18} />
-                  </span>
-                  <div className="min-w-0">
-                  <dt className="text-[11px] font-semibold uppercase tracking-wide text-erd-gray">
-                    {field.label}
+                  <dt className="contents">
+                    <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${field.tint}`}>
+                      <field.icon size={18} aria-hidden="true" />
+                    </span>
+                    <span className="sr-only">{field.label}</span>
                   </dt>
-                  <dd className="mt-0.5 text-sm leading-snug text-erd-charcoal">
+                  <dd className="min-w-0 text-sm leading-snug text-erd-charcoal">
+                    <span aria-hidden="true" className="mb-0.5 block text-[11px] font-semibold uppercase tracking-wide text-erd-gray">
+                      {field.label}
+                    </span>
                     {briefing[field.key]}
                   </dd>
-                  </div>
                 </div>
               ))}
             </dl>

@@ -10,6 +10,7 @@ import { isPublished, isTimeMachine } from "@/lib/incident";
 import { ZONES } from "@/content/zones";
 import { EQUIPMENT_CATEGORIES, EQUIPMENT_ITEMS } from "@/content/equipment";
 import { SCENARIOS } from "@/content/scenarios";
+import SNAPSHOT from "@/content/scenarios.snapshot.json";
 import type {
   Actor,
   Briefing,
@@ -167,12 +168,27 @@ function normalizeEquipment(row: Partial<EquipmentItem> & { id?: string }): Equi
   };
 }
 
-const LOCAL_CONTENT: RemoteContent = {
+/**
+ * Çevrimdışı içerik: koddaki senaryolar + veritabanının son kopyası.
+ * Supabase duraklatılsa ya da sahada internet olmasa da bütün senaryolar
+ * oynanabilir kalır. Kopya `npm run snapshot` ile yenilenir.
+ */
+export const LOCAL_CONTENT: RemoteContent = {
   zones: ZONES,
-  scenarios: mergeScenarios([], SCENARIOS),
+  scenarios: mergeScenarios(SNAPSHOT as unknown as Scenario[], SCENARIOS),
   categories: EQUIPMENT_CATEGORIES,
   equipment: EQUIPMENT_ITEMS,
 };
+
+/**
+ * Veritabanı yanıt verdiyse, orada artık bulunmayan (yayından kaldırılmış)
+ * kopya senaryolar listeden düşer; koddaki senaryolar her zaman kalır.
+ */
+function localBaseFor(remote: Scenario[]): Scenario[] {
+  if (remote.length === 0) return LOCAL_CONTENT.scenarios;
+  const keep = new Set([...remote, ...SCENARIOS].map((s) => s.slug));
+  return LOCAL_CONTENT.scenarios.filter((s) => keep.has(s.slug));
+}
 
 function errorText(error: { message?: string; code?: string } | null): string {
   if (!error?.message) return "";
@@ -212,7 +228,7 @@ async function fetchFromSupabase(): Promise<{
 
   const content: RemoteContent = {
     zones: mergeById(remoteZones, ZONES),
-    scenarios: mergeScenarios(remoteScenarios, SCENARIOS),
+    scenarios: mergeScenarios(remoteScenarios, localBaseFor(remoteScenarios)),
     categories: mergeById(remoteCategories, EQUIPMENT_CATEGORIES),
     equipment: remoteItems.length ? remoteItems : EQUIPMENT_ITEMS,
   };
