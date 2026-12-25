@@ -54,20 +54,13 @@ export default function AyarlarPage() {
         </h2>
         <p className="mt-2 text-sm leading-relaxed text-erd-gray">
           İlerlemeniz tarayıcıda saklanır. Sıfırlarsanız skorlar, gelişim özeti ve
-          rozetler silinir. Bu işlem geri alınamaz.
+          rozetler silinir; giriş yaptıysanız hesabınızdaki kayıt da silinir. Bu
+          işlem geri alınamaz.
         </p>
         <button
           type="button"
           className="sw-btn-ghost mt-4 text-xs"
-          onClick={() => {
-            if (
-              window.confirm(
-                "Tüm ilerlemeniz ve gelişim özetiniz silinecek. Devam edilsin mi?"
-              )
-            ) {
-              reset();
-            }
-          }}
+          onClick={() => void reset()}
         >
           İlerlemeyi Sıfırla
         </button>

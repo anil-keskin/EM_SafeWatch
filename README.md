@@ -72,7 +72,7 @@ app/                    Sayfalar (App Router)
   sonuc/[id]/           Sonuç ve değerlendirme
   gelisim/              Gelişim Raporum
   nasil-oynanir/        Kurallar
-  giris/                Supabase e-posta/parola girişi
+  giris/                Supabase e-posta/parola girişi ve parola sıfırlama
 components/             Arayüz bileşenleri
 content/                Yerel içerik (bölge, ekipman, senaryo, aksiyon)
 lib/                    Tipler, puanlama motoru, ilerleme deposu, veri katmanı
@@ -131,7 +131,8 @@ siteyi derleyip Pages’e yükler.
    Alternatif: **Deploy from a branch** → `gh-pages` / `/ (root)`
 3. Supabase Dashboard → **Authentication → URL Configuration**
    - Site URL: `https://anil-keskin.github.io/EM_SafeWatch`
-   - Redirect URLs: `https://anil-keskin.github.io/EM_SafeWatch/**`
+   - Redirect URLs: `https://em-safewatch.web.app/**`,
+     `https://anil-keskin.github.io/EM_SafeWatch/**`
      ve yerel geliştirme için `http://localhost:3000/**`
 
 Üretim derlemesi `.env.production` içindeki publishable anahtarı kullanır

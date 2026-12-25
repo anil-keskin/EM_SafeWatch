@@ -5,12 +5,16 @@ import { MessageSquare } from "lucide-react";
 import {
   FEEDBACK_CATEGORIES,
   FEEDBACK_ERROR,
+  FEEDBACK_HAS_SERVER,
+  FEEDBACK_MAIL_OPENED,
   FEEDBACK_SUCCESS,
+  FEEDBACK_TO,
+  feedbackMailto,
   sendFeedback,
   type FeedbackCategory,
 } from "@/lib/feedback";
 
-/** Ana ekran geri bildirim formu. Gönderim Resend Netlify Function ile yapılır. */
+/** Ana ekran geri bildirim formu. Sunucu varsa Resend, yoksa e-posta uygulaması kullanılır. */
 export default function FeedbackForm() {
   const [open, setOpen] = useState(false);
   const [category, setCategory] = useState<FeedbackCategory>("Hata Bildirimi");
@@ -18,10 +22,11 @@ export default function FeedbackForm() {
   const [email, setEmail] = useState("");
   const [message, setMessage] = useState("");
   const [honey, setHoney] = useState("");
-  const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">(
+  const [status, setStatus] = useState<"idle" | "sending" | "sent" | "mail" | "error">(
     "idle"
   );
   const [error, setError] = useState("");
+  const [mailto, setMailto] = useState("");
 
   const reset = () => {
     setCategory("Hata Bildirimi");
@@ -34,6 +39,7 @@ export default function FeedbackForm() {
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (honey.trim()) return;
+    setMailto("");
     const trimmed = message.trim();
     if (trimmed.length < 8) {
       setError("Lütfen mesajınızı biraz daha açın.");
@@ -46,13 +52,23 @@ export default function FeedbackForm() {
       return;
     }
 
-    setStatus("sending");
+    const payload = {
+      category,
+      name: name.trim(),
+      email: email.trim(),
+      message: trimmed,
+    };
     setError("");
+    setMailto(feedbackMailto(payload));
+    if (!FEEDBACK_HAS_SERVER) {
+      window.location.href = feedbackMailto(payload);
+      setStatus("mail");
+      return;
+    }
+
+    setStatus("sending");
     try {
-      await sendFeedback(
-        { category, name, email, message: trimmed },
-        honey
-      );
+      await sendFeedback(payload, honey);
       setStatus("sent");
       reset();
     } catch {
@@ -164,8 +180,22 @@ export default function FeedbackForm() {
               {FEEDBACK_SUCCESS}
             </p>
           )}
+          {status === "mail" && (
+            <p className="text-xs leading-relaxed text-emerald-700">
+              {FEEDBACK_MAIL_OPENED}
+            </p>
+          )}
           {status === "error" && error && (
             <p className="text-xs leading-relaxed text-erd-red">{error}</p>
+          )}
+          {(status === "mail" || status === "error") && mailto && (
+            <p className="text-xs leading-relaxed text-erd-gray">
+              {status === "mail" ? "Açılmadıysa: " : ""}
+              <a href={mailto} className="font-semibold text-erd-red underline">
+                E-posta ile gönder
+              </a>{" "}
+              ({FEEDBACK_TO})
+            </p>
           )}
 
           <button

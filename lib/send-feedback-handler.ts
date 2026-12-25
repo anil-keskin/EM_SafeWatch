@@ -36,7 +36,7 @@ export async function handleFeedbackRequest(req: Request): Promise<Response> {
 
   const resend = new Resend(apiKey);
   const from =
-    process.env.RESEND_FROM?.trim() || "SafeWatch <beth.t@example.com>";
+    process.env.RESEND_FROM?.trim() || "SafeWatch <onboarding@resend.dev>";
   const to = process.env.FEEDBACK_TO?.trim() || FEEDBACK_TO;
 
   const { error } = await resend.emails.send({

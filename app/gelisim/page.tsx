@@ -212,15 +212,7 @@ export default function GelisimPage() {
             </p>
             <button
               type="button"
-              onClick={() => {
-                if (
-                  window.confirm(
-                    "Tüm ilerlemeniz ve gelişim özetiniz silinecek. Devam edilsin mi?"
-                  )
-                ) {
-                  reset();
-                }
-              }}
+              onClick={() => void reset()}
               className="sw-btn-ghost mt-3 text-xs"
             >
               İlerlemeyi Sıfırla

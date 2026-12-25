@@ -75,6 +75,32 @@ const anonKey = clean(process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY);
 
 export const isSupabaseConfigured = isUsableUrl(url) && isUsableKey(anonKey);
 
+/** Parola sıfırlama bağlantısıyla gelindi; /giris yeni parola sorar. */
+export const RECOVERY_EVENT = "safewatch:password-recovery";
+/** Sayfa yenilense de sürsün diye sekme deposunda tutulur. */
+const RECOVERY_KEY = "safewatch:password-recovery";
+
+export function isRecoveryPending(): boolean {
+  try {
+    return window.sessionStorage.getItem(RECOVERY_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
+function setRecoveryPending(pending: boolean): void {
+  try {
+    if (pending) window.sessionStorage.setItem(RECOVERY_KEY, "1");
+    else window.sessionStorage.removeItem(RECOVERY_KEY);
+  } catch {
+    // Depolama kapalıysa yalnızca RECOVERY_EVENT çalışır.
+  }
+}
+
+export function finishRecovery(): void {
+  setRecoveryPending(false);
+}
+
 let cached: SupabaseClient | null = null;
 let creationFailed = false;
 
@@ -125,6 +151,13 @@ export function getSupabase(): SupabaseClient | null {
             return fetch(nextInput, nextInit);
           },
         },
+      });
+      // Olay, sayfa dinlemeye başlamadan gelebilir; bu yüzden burada tutulur.
+      cached.auth.onAuthStateChange((event) => {
+        if (event === "SIGNED_OUT") finishRecovery();
+        if (event !== "PASSWORD_RECOVERY") return;
+        setRecoveryPending(true);
+        window.dispatchEvent(new Event(RECOVERY_EVENT));
       });
     } catch {
       creationFailed = true;

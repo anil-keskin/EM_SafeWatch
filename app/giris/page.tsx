@@ -3,10 +3,23 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import PageShell from "@/components/PageShell";
-import { getSupabase, isSupabaseConfigured } from "@/lib/supabase/client";
+import {
+  RECOVERY_EVENT,
+  finishRecovery,
+  getSupabase,
+  isRecoveryPending,
+  isSupabaseConfigured,
+} from "@/lib/supabase/client";
 import { withBase } from "@/lib/paths";
 
-type Mode = "giris" | "kayit";
+type Mode = "giris" | "kayit" | "unuttum" | "yeni";
+
+const SUBMIT_LABEL: Record<Mode, string> = {
+  giris: "Giriş Yap",
+  kayit: "Hesap Aç",
+  unuttum: "Sıfırlama Bağlantısı Gönder",
+  yeni: "Yeni Parolayı Kaydet",
+};
 
 /** Supabase hata mesajlarını oyuncunun anlayacağı Türkçeye çevirir. */
 function authErrorMessage(raw: string): string {
@@ -19,6 +32,8 @@ function authErrorMessage(raw: string): string {
     return "E-posta adresiniz henüz doğrulanmamış. Gelen kutunuzdaki (ve gereksiz klasöründeki) doğrulama bağlantısına tıklayın.";
   if (m.includes("already registered") || m.includes("already exists"))
     return "Bu e-posta ile zaten bir hesap var. \"Giriş Yap\" sekmesini kullanın.";
+  if (m.includes("different from the old"))
+    return "Yeni parola eskisinden farklı olmalı.";
   if (m.includes("password should be") || m.includes("weak password"))
     return "Parola en az 6 karakter olmalı.";
   if (m.includes("rate limit") || m.includes("too many"))
@@ -51,7 +66,31 @@ export default function GirisPage() {
       .getUser()
       .then(({ data }) => setCurrentEmail(data.user?.email ?? null))
       .catch(() => setCurrentEmail(null));
+
+    const startRecovery = () => {
+      setMode("yeni");
+      setPassword("");
+      setError(null);
+      setStatus(null);
+    };
+    if (isRecoveryPending()) startRecovery();
+    window.addEventListener(RECOVERY_EVENT, startRecovery);
+    return () => window.removeEventListener(RECOVERY_EVENT, startRecovery);
   }, []);
+
+  // Süresi dolmuş e-posta bağlantısı hatayı adres çubuğunda getirir.
+  useEffect(() => {
+    const { search, hash } = window.location;
+    if (/[?#&]error(_code|_description)?=/.test(search + hash)) {
+      setError("Bağlantı geçersiz veya süresi dolmuş. Yeni bir bağlantı isteyin.");
+    }
+  }, []);
+
+  const changeMode = (next: Mode) => {
+    setMode(next);
+    setError(null);
+    setStatus(null);
+  };
 
   if (!isSupabaseConfigured) {
     return (
@@ -92,6 +131,39 @@ export default function GirisPage() {
         ? `${window.location.origin}${withBase("/giris/")}`
         : undefined;
 
+    if (mode === "unuttum" || mode === "yeni") {
+      let failure: string | null = null;
+      try {
+        const { error: authError } =
+          mode === "unuttum"
+            ? await supabase.auth.resetPasswordForEmail(email, {
+                redirectTo: emailRedirectTo,
+              })
+            : await supabase.auth.updateUser({ password });
+        failure = authError?.message ?? null;
+      } catch (err) {
+        failure = err instanceof Error ? err.message : String(err);
+      }
+      setBusy(false);
+      if (failure) {
+        setError(authErrorMessage(failure));
+        return;
+      }
+      if (mode === "unuttum") {
+        setStatus(
+          "Bu e-postayla bir hesap varsa sıfırlama bağlantısı gönderildi. Bağlantıyı bu cihazda, aynı tarayıcıda açın."
+        );
+        return;
+      }
+      finishRecovery();
+      setPassword("");
+      setMode("giris");
+      setStatus("Parolanız değiştirildi.");
+      const { data } = await supabase.auth.getSession();
+      setCurrentEmail(data.session?.user.email ?? null);
+      return;
+    }
+
     let result;
     try {
       result =
@@ -129,10 +201,31 @@ export default function GirisPage() {
   const handleSignOut = async () => {
     const supabase = getSupabase();
     if (!supabase) return;
-    await supabase.auth.signOut();
+    setError(null);
+    const { error: signOutError } = await supabase.auth.signOut();
+    if (signOutError) {
+      setStatus(null);
+      setError("Çıkış yapılamadı. Bağlantınızı kontrol edip tekrar deneyin.");
+      return;
+    }
     setCurrentEmail(null);
     setStatus("Çıkış yapıldı.");
   };
+
+  const messages = (
+    <>
+      {error && (
+        <p role="alert" className="rounded-xl bg-red-50 px-3 py-2.5 text-xs leading-snug text-erd-red">
+          {error}
+        </p>
+      )}
+      {status && (
+        <p role="status" className="rounded-xl bg-emerald-50 px-3 py-2.5 text-xs leading-snug text-emerald-800">
+          {status}
+        </p>
+      )}
+    </>
+  );
 
   return (
     <PageShell>
@@ -147,12 +240,13 @@ export default function GirisPage() {
         </p>
       </header>
 
-      {currentEmail ? (
+      {currentEmail && mode !== "yeni" ? (
         <div className="sw-card p-5">
           <p className="text-sm text-erd-charcoal">
             <span className="font-semibold">{currentEmail}</span> olarak giriş
             yaptınız.
           </p>
+          <div className="mt-3 space-y-2">{messages}</div>
           <div className="mt-4 flex flex-wrap gap-2">
             <Link href="/saha" className="sw-btn-primary">
               Saha Seçimi
@@ -168,64 +262,65 @@ export default function GirisPage() {
         </div>
       ) : (
         <form onSubmit={handleSubmit} className="sw-card space-y-4 p-5">
-          <div className="flex gap-1 rounded-xl bg-erd-light p-1">
-            {(["giris", "kayit"] as Mode[]).map((m) => (
-              <button
-                key={m}
-                type="button"
-                onClick={() => setMode(m)}
-                className={`flex-1 rounded-lg px-3 py-2 text-sm font-semibold transition-colors ${
-                  mode === m
-                    ? "bg-white text-erd-charcoal"
-                    : "text-erd-gray hover:text-erd-charcoal"
-                }`}
-              >
-                {m === "giris" ? "Giriş Yap" : "Hesap Aç"}
-              </button>
-            ))}
-          </div>
-
-          <label className="block">
-            <span className="text-xs font-semibold uppercase tracking-wide text-erd-gray">
-              E-posta
-            </span>
-            <input
-              type="email"
-              required
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              autoComplete="email"
-              className="mt-1 w-full rounded-xl border border-erd-line px-3.5 py-2.5 text-sm outline-none focus:border-erd-red/50"
-            />
-          </label>
-
-          <label className="block">
-            <span className="text-xs font-semibold uppercase tracking-wide text-erd-gray">
-              Parola
-            </span>
-            <input
-              type="password"
-              required
-              minLength={6}
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              autoComplete={
-                mode === "giris" ? "current-password" : "new-password"
-              }
-              className="mt-1 w-full rounded-xl border border-erd-line px-3.5 py-2.5 text-sm outline-none focus:border-erd-red/50"
-            />
-          </label>
-
-          {error && (
-            <p className="rounded-xl bg-red-50 px-3 py-2.5 text-xs leading-snug text-erd-red">
-              {error}
-            </p>
+          {mode === "giris" || mode === "kayit" ? (
+            <div className="flex gap-1 rounded-xl bg-erd-light p-1">
+              {(["giris", "kayit"] as Mode[]).map((m) => (
+                <button
+                  key={m}
+                  type="button"
+                  onClick={() => changeMode(m)}
+                  className={`flex-1 rounded-lg px-3 py-2 text-sm font-semibold transition-colors ${
+                    mode === m
+                      ? "bg-white text-erd-charcoal"
+                      : "text-erd-gray hover:text-erd-charcoal"
+                  }`}
+                >
+                  {m === "giris" ? "Giriş Yap" : "Hesap Aç"}
+                </button>
+              ))}
+            </div>
+          ) : (
+            <h2 className="text-base font-bold text-erd-charcoal">
+              {mode === "unuttum" ? "Parola sıfırlama" : "Yeni parola belirleyin"}
+            </h2>
           )}
-          {status && (
-            <p className="rounded-xl bg-emerald-50 px-3 py-2.5 text-xs leading-snug text-emerald-800">
-              {status}
-            </p>
+
+          {mode !== "yeni" && (
+            <label className="block">
+              <span className="text-xs font-semibold uppercase tracking-wide text-erd-gray">
+                E-posta
+              </span>
+              <input
+                type="email"
+                required
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                autoComplete="email"
+                className="mt-1 w-full rounded-xl border border-erd-line px-3.5 py-2.5 text-sm outline-none focus:border-erd-red/50"
+              />
+            </label>
           )}
+
+          {mode !== "unuttum" && (
+            <label className="block">
+              <span className="text-xs font-semibold uppercase tracking-wide text-erd-gray">
+                Parola
+              </span>
+              <input
+                type="password"
+                required
+                minLength={6}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                autoComplete={
+                  mode === "giris" ? "current-password" : "new-password"
+                }
+                className="mt-1 w-full rounded-xl border border-erd-line px-3.5 py-2.5 text-sm outline-none focus:border-erd-red/50"
+              />
+            </label>
+          )}
+
+          {messages}
 
           <button
             type="submit"
@@ -234,10 +329,18 @@ export default function GirisPage() {
           >
             {busy
               ? "İşleniyor…"
-              : mode === "giris"
-                ? "Giriş Yap"
-                : "Hesap Aç"}
+              : SUBMIT_LABEL[mode]}
           </button>
+
+          {(mode === "giris" || mode === "unuttum") && (
+            <button
+              type="button"
+              onClick={() => changeMode(mode === "giris" ? "unuttum" : "giris")}
+              className="block w-full text-center text-xs font-medium text-erd-gray underline underline-offset-2"
+            >
+              {mode === "giris" ? "Parolamı unuttum" : "Girişe dön"}
+            </button>
+          )}
 
           <Link
             href="/saha"

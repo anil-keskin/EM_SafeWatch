@@ -6,5 +6,5 @@ export default async function sendFeedbackFunction(req: Request) {
 }
 
 export const config: Config = {
-  path: "/send-feedback",
+  path: "/api/send-feedback",
 };

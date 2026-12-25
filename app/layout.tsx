@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import Header from "@/components/Header";
+import ProgressSync from "@/components/ProgressSync";
 import ServiceWorkerRegistrar from "@/components/ServiceWorkerRegistrar";
 
 export const metadata: Metadata = {
@@ -31,6 +32,7 @@ export default function RootLayout({
       <body className="flex min-h-dvh flex-col font-sans">
         <Header />
         <main className="flex-1 pb-16 md:pb-0">{children}</main>
+        <ProgressSync />
         <ServiceWorkerRegistrar />
       </body>
     </html>

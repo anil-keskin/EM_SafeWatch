@@ -14,6 +14,13 @@ export const FEEDBACK_SUCCESS =
   "Geri bildiriminiz alınmıştır.\nTeşekkür ederiz.";
 export const FEEDBACK_ERROR = "Gönderim sırasında bir sorun oluştu.";
 
+export const FEEDBACK_MAIL_OPENED =
+  "E-posta uygulamanız açıldı. Mesajı oradan gönderdiğinizde bize ulaşır.";
+
+/** Statik yayında (Firebase, GitHub Pages) form sunucusu yoktur. */
+export const FEEDBACK_HAS_SERVER =
+  process.env.NEXT_PUBLIC_STATIC_EXPORT !== "true";
+
 export interface FeedbackPayload {
   category: FeedbackCategory;
   name: string;
@@ -66,6 +73,14 @@ export function buildFeedbackEmail(
     "Mesaj:",
     payload.message,
   ].join("\n");
+}
+
+/** Aynı mesajı kullanıcının kendi e-posta uygulamasında açar. */
+export function feedbackMailto(payload: FeedbackPayload): string {
+  const body = buildFeedbackEmail(payload).replace(/\n/g, "\r\n");
+  return `mailto:${FEEDBACK_TO}?subject=${encodeURIComponent(
+    FEEDBACK_SUBJECT
+  )}&body=${encodeURIComponent(body)}`;
 }
 
 export async function sendFeedback(

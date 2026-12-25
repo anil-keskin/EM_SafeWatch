@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   FEEDBACK_TO,
   buildFeedbackEmail,
+  feedbackMailto,
   formatFeedbackDate,
   parseFeedbackPayload,
 } from "@/lib/feedback";
@@ -67,5 +68,18 @@ describe("geri bildirim", () => {
         message: "Yeterince uzun bir mesaj",
       })
     ).toMatchObject({ category: "Öneri", name: "Anıl" });
+  });
+
+  it("mailto bağlantısı mesajı bozulmadan taşır", () => {
+    const url = new URL(
+      feedbackMailto({
+        category: "Öneri",
+        name: "",
+        email: "",
+        message: "Isı & gaz? %50\nikinci satır",
+      })
+    );
+    expect(url.pathname).toBe(FEEDBACK_TO);
+    expect(url.searchParams.get("body")).toContain("Isı & gaz? %50\r\nikinci satır");
   });
 });
