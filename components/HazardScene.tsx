@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { TriangleAlert } from "lucide-react";
+import IncidentScene, { hasIncidentScene } from "@/components/IncidentScene";
 import SceneBackdrop from "@/components/SceneBackdrop";
 import {
   InstrumentBar,
@@ -61,6 +62,8 @@ function SceneAtmosphere({ zoneId }: { zoneId: string }) {
 
 interface HazardSceneProps {
   zoneId: string;
+  /** Zaman Makinesi olayının kendi sahnesi varsa bölge çizimi yerine o gösterilir. */
+  slug?: string;
   hazards: Hazard[];
   selected: string[];
   onToggle: (code: string) => void;
@@ -77,6 +80,7 @@ interface HazardSceneProps {
  */
 export default function HazardScene({
   zoneId,
+  slug,
   hazards,
   selected,
   onToggle,
@@ -116,7 +120,7 @@ export default function HazardScene({
       onPointerLeave={() => setProbe(null)}
     >
       <div className={instrument === "termal" && !revealed ? "sw-thermal-base absolute inset-0" : "absolute inset-0"}>
-        <SceneBackdrop zoneId={zoneId} />
+        {hasIncidentScene(slug) ? <IncidentScene slug={slug} /> : <SceneBackdrop zoneId={zoneId} />}
       </div>
       <SceneAtmosphere zoneId={zoneId} />
       {measuring && instrument && (

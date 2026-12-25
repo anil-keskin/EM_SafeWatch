@@ -19,6 +19,7 @@ import DecisionPanel, {
 import HazardScene from "@/components/HazardScene";
 import HintButton from "@/components/HintButton";
 import SolutionAssist from "@/components/SolutionAssist";
+import IncidentStoryIntro from "@/components/IncidentStoryIntro";
 import TimeMachineBand from "@/components/TimeMachineBand";
 import { useSafeWatchData, findScenario } from "@/lib/data";
 import { isTimeMachine } from "@/lib/incident";
@@ -376,7 +377,10 @@ export default function ScenarioPlayer({ slug }: { slug: string }) {
       {step === "brief" && (
         <>
           {isTimeMachine(scenario) && (
-            <TimeMachineBand incidentDate={scenario.incident_date} />
+            <>
+              <TimeMachineBand incidentDate={scenario.incident_date} />
+              <IncidentStoryIntro slug={scenario.slug} />
+            </>
           )}
           <BriefingCard
             title={scenario.title}
@@ -393,8 +397,8 @@ export default function ScenarioPlayer({ slug }: { slug: string }) {
             >
               Sahaya Çık
             </button>
-            <Link href="/saha" className="sw-btn-ghost">
-              Saha Seçimine Dön
+            <Link href={isTimeMachine(scenario) ? "/zaman-makinesi" : "/saha"} className="sw-btn-ghost">
+              {isTimeMachine(scenario) ? "Olay Listesine Dön" : "Saha Seçimine Dön"}
             </Link>
           </div>
         </>
@@ -488,6 +492,7 @@ export default function ScenarioPlayer({ slug }: { slug: string }) {
 
               <HazardScene
                 zoneId={scenario.zone_id}
+                slug={scenario.slug}
                 hazards={sceneHazards}
                 selected={answers.hazards}
                 onToggle={handleHazardToggle}

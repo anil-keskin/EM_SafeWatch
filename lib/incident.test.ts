@@ -93,8 +93,8 @@ describe("havuz ayrımı", () => {
     expect(trainingScenarios(SCENARIOS).every(hasPlayableContent)).toBe(true);
   });
 
-  it("zaman makinesi havuzu tam 2 senaryodur", () => {
-    expect(timeMachineScenarios(SCENARIOS)).toHaveLength(2);
+  it("zaman makinesi havuzu tam 19 senaryodur", () => {
+    expect(timeMachineScenarios(SCENARIOS)).toHaveLength(19);
   });
 
   it("alan taşımayan senaryo eğitim havuzunda sayılır", () => {
@@ -104,11 +104,9 @@ describe("havuz ayrımı", () => {
 
   it("zaman makinesi listesi en yeni üstte sıralanır", () => {
     const list = timeMachineScenarios(SCENARIOS);
-    expect(list.map((s) => s.slug)).toEqual([
-      "tm-kok-gazi-flans-butunlugu",
-      "tm-zemin-saci-cokmesi",
-    ]);
-    expect(list[0].incident_date! > list[1].incident_date!).toBe(true);
+    const dates = list.map((s) => s.incident_date!);
+    expect(dates).toEqual([...dates].sort().reverse());
+    expect(new Set(list.map((s) => s.slug)).size).toBe(list.length);
   });
 
   it("is_published=false senaryo hiçbir havuzda ve sayaçta görünmez", () => {
@@ -120,7 +118,7 @@ describe("havuz ayrımı", () => {
     const pool = [...SCENARIOS, hidden].filter(isPublished);
     expect(pool.some((s) => s.slug === "tm-yayinda-degil")).toBe(false);
     expect(trainingScenarios(pool)).toHaveLength(trainingScenarios(SCENARIOS).length);
-    expect(timeMachineScenarios(pool)).toHaveLength(2);
+    expect(timeMachineScenarios(pool)).toHaveLength(19);
   });
 
   it("eğitim senaryolarının hiçbiri olay alanı taşımaz", () => {

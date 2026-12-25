@@ -1,3 +1,4 @@
+import { INCIDENT_SCENARIOS } from "@/content/time-machine";
 import type { Scenario } from "@/lib/types";
 
 /**
@@ -1678,6 +1679,8 @@ export const TIME_MACHINE_SCENARIOS: Scenario[] = [
   },
 ];
 
+// 2026 olayları kendi klasöründe yazılır: content/time-machine/
+TIME_MACHINE_SCENARIOS.push(...INCIDENT_SCENARIOS);
 SCENARIOS.push(...TIME_MACHINE_SCENARIOS);
 
 export const SCENARIO_BY_SLUG = new Map(SCENARIOS.map((s) => [s.slug, s]));
@@ -1703,6 +1706,10 @@ export const COMPETENCY_LABELS: Record<string, string> = {
   iskele_kontrolu: "İskele kontrolü",
   radyasyon_guvenligi: "Radyasyon güvenliği",
   alan_izolasyonu: "Alan izolasyonu ve işaretleme",
+  kaldirma_operasyonu: "Kaldırma ve sapan güvenliği",
+  el_guvenligi: "El ve parmak güvenliği",
+  el_aleti: "El aletleri güvenliği",
+  elle_tasima: "Elle taşıma ve istif",
 };
 
 export function competencyLabel(code: string): string {

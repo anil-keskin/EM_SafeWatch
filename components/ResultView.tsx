@@ -150,6 +150,8 @@ export default function ResultView({ slug }: { slug: string }) {
         <ScoreBreakdownCard result={result} />
       </div>
 
+      {timeMachine && <IncidentOutcome scenario={scenario} result={result} />}
+
       <DefenseLayers
         layers={defenseLayers(scenario, result)}
         chain={consequenceChain(scenario, result, equipment, actionLabel)}
@@ -165,6 +167,7 @@ export default function ResultView({ slug }: { slug: string }) {
         </h2>
         <HazardScene
           zoneId={scenario.zone_id}
+          slug={scenario.slug}
           hazards={sceneHazards}
           selected={[
             ...result.sections.hazards.hits,
@@ -249,14 +252,12 @@ export default function ResultView({ slug }: { slug: string }) {
         )}
       </div>
 
-      {timeMachine && <IncidentOutcome scenario={scenario} />}
-
       <AuditReport scenario={scenario} zone={zone} result={result} equipment={equipment} />
 
       <div className="flex flex-wrap gap-2">
         {nextScenario ? (
           <Link href={`/senaryo/${nextScenario.slug}`} className="sw-btn-primary">
-            Sonraki Senaryoya Geç
+            {timeMachine ? "Sonraki Olaya Geç" : "Sonraki Senaryoya Geç"}
           </Link>
         ) : timeMachine ? (
           <Link href="/zaman-makinesi" className="sw-btn-primary">
@@ -270,8 +271,8 @@ export default function ResultView({ slug }: { slug: string }) {
         <Link href={`/senaryo/${slug}`} className="sw-btn-dark">
           Tekrar Dene
         </Link>
-        <Link href="/saha" className="sw-btn-ghost">
-          Saha Seçimi
+        <Link href={timeMachine ? "/zaman-makinesi" : "/saha"} className="sw-btn-ghost">
+          {timeMachine ? "Tüm Olaylar" : "Saha Seçimi"}
         </Link>
         <Link href="/gelisim" className="sw-btn-ghost">
           Gelişim Raporum

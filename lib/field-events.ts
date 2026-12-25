@@ -7,6 +7,7 @@
  * yetki sınırına göre yazılmıştır.
  */
 
+import { incidentStory } from "@/content/time-machine";
 import type { Scenario } from "@/lib/types";
 
 export type EventVerdict = "dogru" | "yetki" | "zayif" | "gecikme";
@@ -167,6 +168,8 @@ const TEMPLATES: Template[] = [
 ];
 
 export const EVENT_SECONDS = 15;
+/** Zaman Makinesi olaylarının metni daha uzundur; okumaya süre kalsın. */
+export const STORY_EVENT_SECONDS = 30;
 
 /**
  * Senaryonun gerçek risklerine uyan olay aileleri arasından, senaryoya göre
@@ -174,6 +177,22 @@ export const EVENT_SECONDS = 15;
  * çıkmasın diye).
  */
 export function buildFieldEvent(scenario: Scenario): FieldEvent | null {
+  // Zaman Makinesi: bir gün önce yaşanan ramak kala, genel şablonun yerini alır.
+  const story = incidentStory(scenario.slug);
+  if (story?.event) {
+    return {
+      id: `ramak:${story.critical}`,
+      family: "ramak",
+      hazardCode: story.critical,
+      title: story.event.title,
+      situation: story.event.situation,
+      seconds: STORY_EVENT_SECONDS,
+      options: shuffle(
+        story.event.options.map(([verdict, text, feedback], i) => ({ id: `o${i + 1}`, text, verdict, feedback })),
+        scenario.slug
+      ),
+    };
+  }
   const real = scenario.hazards.filter((h) => h.is_real).map((h) => h.code);
   const candidates = TEMPLATES.map((t) => ({ t, code: real.find((c) => t.match.test(c)) })).filter(
     (x): x is { t: Template; code: string } => Boolean(x.code)

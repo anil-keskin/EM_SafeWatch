@@ -61,7 +61,7 @@ describe("ilerleme — iki havuz ayrı sayılır", () => {
   const training = trainingScenarios(SCENARIOS);
   const timeMachine = timeMachineScenarios(SCENARIOS);
 
-  it("eğitim havuzunun paydası oynanabilir senaryo sayısı, zaman makinesininki 2'dir", () => {
+  it("eğitim havuzunun paydası oynanabilir senaryo sayısı, zaman makinesininki 19'dur", () => {
     const html =
       render(
         createElement(ProgressBar, {
@@ -80,7 +80,7 @@ describe("ilerleme — iki havuz ayrı sayılır", () => {
     expect(html).toContain("Eğitim Senaryoları");
     expect(html).toContain(`0/${trainingScenarios(SCENARIOS).length}`);
     expect(html).toContain("Zaman Makinesi");
-    expect(html).toContain("0/2");
+    expect(html).toContain("0/19");
   });
 
   it("zaman makinesi tamamlamak eğitim sayacını artırmaz", () => {

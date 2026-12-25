@@ -12,9 +12,9 @@ import { isScenarioScorable } from "@/lib/scoring";
 describe("veritabanı olmadan içerik", () => {
   const all = LOCAL_CONTENT.scenarios;
 
-  it("30 eğitim ve 2 Zaman Makinesi senaryosu oynanabilir, hiçbiri 'Hazırlanıyor' değildir", () => {
+  it("30 eğitim ve 19 Zaman Makinesi senaryosu oynanabilir, hiçbiri 'Hazırlanıyor' değildir", () => {
     expect(trainingScenarios(all)).toHaveLength(30);
-    expect(timeMachineScenarios(all)).toHaveLength(2);
+    expect(timeMachineScenarios(all)).toHaveLength(19);
     expect(plannedScenarios(all)).toHaveLength(0);
     expect(all.filter((s) => !isScenarioScorable(s)).map((s) => s.slug)).toEqual([]);
   });

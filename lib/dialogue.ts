@@ -7,6 +7,7 @@
  * kurumsal ve öğretici dilde yazılmıştır.
  */
 
+import { incidentStory } from "@/content/time-machine";
 import type { EquipmentItem, Scenario } from "@/lib/types";
 
 export type Verdict = "dogru" | "yetki" | "zayif";
@@ -63,9 +64,57 @@ export function buildDialogue(scenario: Scenario, equipment: EquipmentItem[]): D
   const actions = new Set(scenario.correct_actions);
   const rounds: DialogueRound[] = [];
 
+  // Zaman Makinesi: bu olaya özel konuşma, genel turların yerini alır.
+  const story = incidentStory(scenario.slug);
+  if (story?.talk && contractor) {
+    const { who, situation, line, options } = story.talk;
+    rounds.push({
+      id: "olay",
+      speaker: { role: "yuklenici", title: who, org: contractor.employer },
+      situation,
+      line,
+      options: shuffle(
+        options.map(([verdict, text, feedback, reply], i) => ({ id: `o${i + 1}`, text, verdict, feedback, reply: reply ?? "" })),
+        scenario.slug + "tm1"
+      ),
+    });
+    rounds.push({
+      id: "yarin",
+      speaker: { role: "yuklenici", title: who, org: contractor.employer },
+      situation: "Gün bitiyor. Yarının iş programını konuşuyorsunuz.",
+      line: `${story.habit} Bugün bir şey olmadı, yarın da aynı şekilde devam ederiz.`,
+      options: shuffle(
+        [
+          {
+            id: "sart",
+            text: `Bugün olmaması yarın olmayacağı anlamına gelmez. ${story.rule}`,
+            verdict: "dogru" as const,
+            feedback: "Doğru. Yarını değiştiren şey uyarı değil, net bir şarttır: ne yapılmadan işin başlamayacağı belli.",
+            reply: "Anlaşıldı şefim. Sabah ekibe ilk bunu anlatırım.",
+          },
+          {
+            id: "dikkat",
+            text: "Tamam, ama yarın daha dikkatli olun.",
+            verdict: "zayif" as const,
+            feedback: "“Dikkatli olun” bir önlem değildir. Yöntem aynı kaldıkça risk de aynı kalır.",
+            reply: "Oluruz şefim, merak etmeyin.",
+          },
+          {
+            id: "ben-yonetirim",
+            text: "Yarın ben de gelirim, işi başınızda ben yönetirim.",
+            verdict: "yetki" as const,
+            feedback: "Yetki aşımı. İşi yüklenici yönetir. Kontrollük şartı koyar, uygulandığını denetler, uygulanmazsa durdurur.",
+            reply: "O zaman sorumluluk da sizde şefim.",
+          },
+        ],
+        scenario.slug + "tm2"
+      ),
+    });
+  }
+
   // 1) Yüklenici şefi eksik KKD için göz yumulmasını ister.
   const gap = scenario.contractor_gaps.find((c) => WEARABLE.has(byCode.get(c)?.category_id ?? ""));
-  if (contractor && gap) {
+  if (!story?.talk && contractor && gap) {
     const item = name(gap);
     const stop = actions.has("durdur_muteahhit");
     rounds.push({
@@ -116,7 +165,7 @@ export function buildDialogue(scenario: Scenario, equipment: EquipmentItem[]): D
   }
 
   // 2) İşletme ile yetki sınırı.
-  if (operator) {
+  if (!story?.talk && operator) {
     const opGap = scenario.operator_gaps[0];
     if (opGap) {
       const item = name(opGap);
@@ -195,7 +244,7 @@ export function buildDialogue(scenario: Scenario, equipment: EquipmentItem[]): D
   }
 
   // 3) İş izni / ölçüm güncelliği.
-  if (actions.has("izin_kontrol") && contractor) {
+  if (!story?.talk && actions.has("izin_kontrol") && contractor) {
     rounds.push({
       id: "izin",
       speaker: { role: "yuklenici", title: "Müteahhit saha şefi", org: contractor.employer },

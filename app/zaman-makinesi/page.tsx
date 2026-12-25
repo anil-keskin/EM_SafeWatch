@@ -1,12 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { ChevronRight, History, Info } from "lucide-react";
 import AppIcon, { FilledIcon } from "@/components/AppIcon";
 import CircularProgress from "@/components/CircularProgress";
+import IncidentScene, { hasIncidentScene } from "@/components/IncidentScene";
 import PageShell from "@/components/PageShell";
 import { competencyLabel } from "@/content/scenarios";
+import { incidentStory } from "@/content/time-machine";
 import { timeMachineScenarios, useSafeWatchData } from "@/lib/data";
 import {
   formatIncidentDate,
@@ -20,9 +22,16 @@ import type { ProgressMap, Scenario } from "@/lib/types";
  * Zaman Makinesi liste ekranı.
  *
  * Bölge kartı yoktur: havuz açık uçludur ve kronolojik listelenir (en yeni
- * üstte). Tasarım dili Saha Seçimi kartlarıyla aynıdır; yeni bir görsel dil
- * kullanılmaz.
+ * üstte). Olayın gerçek adı cevabı ele verdiği için yalnızca çözülen kartta
+ * görünür.
  */
+const FILTERS = [
+  { id: "hepsi", label: "Tümü" },
+  { id: "bekleyen", label: "Bekleyen" },
+  { id: "cozulen", label: "Çözülen" },
+] as const;
+type Filter = (typeof FILTERS)[number]["id"];
+
 export default function ZamanMakinesiPage() {
   const { scenarios } = useSafeWatchData();
   const { progress } = useProgress();
@@ -34,6 +43,12 @@ export default function ZamanMakinesiPage() {
 
   const total = incidents.length;
   const done = completedIn(progress, incidents);
+  const [filter, setFilter] = useState<Filter>("hepsi");
+  const counts: Record<Filter, number> = { hepsi: total, bekleyen: total - done, cozulen: done };
+  const shown = incidents.filter((s) => {
+    if (filter === "hepsi") return true;
+    return (progress[s.slug]?.status === "tamamlandi") === (filter === "cozulen");
+  });
 
   return (
     <PageShell>
@@ -45,8 +60,8 @@ export default function ZamanMakinesiPage() {
             Zaman Makinesi
           </h1>
           <p className="mt-2 max-w-xl text-sm leading-relaxed text-erd-gray">
-            Sahada yaşanan olayların bir gün öncesine dön. Bu kez oradasın —
-            fark edebilir misin?
+            Sahada yaşanmış {total > 0 ? `${total} olayın` : "olayların"} bir gün
+            öncesine dön. Henüz kimse yaralanmadı. İşareti fark edebilir misin?
           </p>
         </div>
 
@@ -77,8 +92,33 @@ export default function ZamanMakinesiPage() {
           </Link>
         </div>
       ) : (
-        <ul className="mt-5 space-y-4">
-          {incidents.map((scenario) => (
+        <>
+        <div className="mt-5 flex flex-wrap gap-2" role="group" aria-label="Olayları süz">
+          {FILTERS.map((f) => (
+            <button
+              key={f.id}
+              type="button"
+              aria-pressed={filter === f.id}
+              onClick={() => setFilter(f.id)}
+              className={`min-h-11 rounded-xl border px-4 text-sm font-semibold tabular-nums transition-colors ${
+                filter === f.id
+                  ? "border-erd-charcoal bg-erd-charcoal text-white"
+                  : "border-erd-line bg-white text-erd-charcoal hover:border-erd-gray"
+              }`}
+            >
+              {f.label} ({counts[f.id]})
+            </button>
+          ))}
+        </div>
+        {shown.length === 0 && (
+          <p className="sw-card mt-4 p-6 text-sm text-erd-gray" role="status">
+            {filter === "cozulen"
+              ? "Henüz çözdüğünüz olay yok. “Tümü”nden bir gün seçip başlayın."
+              : "Bekleyen olay kalmadı; hepsini çözdünüz."}
+          </p>
+        )}
+        <ul className="mt-4 grid gap-4 md:grid-cols-2">
+          {shown.map((scenario) => (
             <IncidentCard
               key={scenario.slug}
               scenario={scenario}
@@ -86,13 +126,13 @@ export default function ZamanMakinesiPage() {
             />
           ))}
         </ul>
+        </>
       )}
 
       <p className="mt-6 flex items-start gap-2 text-xs leading-snug text-erd-gray">
         <FilledIcon icon={Info} tone="kkd" size={16} className="mt-0.5" />
-        Bu senaryolar gerçek olaylardan türetilmiştir ve yalnızca kontrollük,
-        yüklenici ve işletme rolleri üzerinden anlatılır. Kişi, sicil veya firma
-        bilgisi içermez. Eğitim müfredatındaki 30 senaryodan ayrı sayılır.
+        Olaylar gerçektir; bir gün öncesinin hikâyesi ve konuşmaları eğitim için
+        kurgulanmıştır. Kişi, sicil veya firma bilgisi içermez. Eğitim müfredatındaki 30 senaryodan ayrı sayılır.
       </p>
     </PageShell>
   );
@@ -108,30 +148,37 @@ function IncidentCard({
   const entry = progress[scenario.slug];
   const isDone = entry?.status === "tamamlandi";
   const tags = riskTags(scenario, competencyLabel);
+  const story = incidentStory(scenario.slug);
 
   return (
-    <li className="sw-card overflow-hidden">
-      <header className="flex flex-wrap items-center gap-x-2 gap-y-1 border-b border-erd-line bg-erd-charcoal px-5 py-3">
-        <AppIcon icon={History} tone="crane" size="sm" onDark />
-        <span className="text-sm font-bold tabular-nums text-white">
-          {formatIncidentDate(scenario.incident_date)}
+    <li className="sw-card flex flex-col overflow-hidden [contain-intrinsic-size:auto_26rem] [content-visibility:auto]">
+      <div className="relative h-44 bg-erd-charcoal sm:h-60">
+        {hasIncidentScene(scenario.slug) && <IncidentScene slug={scenario.slug} />}
+        <span className="absolute left-3 top-3 rounded-lg bg-erd-charcoal/90 px-2.5 py-1 text-xs font-bold tabular-nums text-white">
+          Olay: {formatIncidentDate(scenario.incident_date)}
         </span>
-        {scenario.incident_unit && (
-          <>
-            <span className="text-white/35" aria-hidden>
-              ·
-            </span>
-            <span className="min-w-0 text-[11px] font-semibold uppercase tracking-[0.12em] text-white/60">
-              {scenario.incident_unit}
-            </span>
-          </>
+        {isDone && (
+          <span className="absolute right-3 top-3 rounded-lg bg-emerald-700 px-2.5 py-1 text-xs font-bold text-white">
+            ✓ Çözüldü
+          </span>
         )}
-      </header>
+      </div>
 
-      <div className="p-5">
-        <h2 className="text-base font-bold leading-snug text-erd-charcoal sm:text-lg">
+      <div className="flex flex-1 flex-col p-5">
+        {scenario.incident_unit && (
+          <p className="text-xs font-medium text-erd-gray">{scenario.incident_unit}</p>
+        )}
+        <h2 className="mt-1 text-lg font-bold leading-snug text-erd-charcoal">
           {scenario.title}
         </h2>
+        {story && (
+          <p className="mt-1.5 text-sm leading-relaxed text-erd-charcoal">{story.hook}</p>
+        )}
+        {isDone && story?.revealTitle && (
+          <p className="mt-2 text-sm text-erd-gray">
+            Ertesi gün: <strong className="text-erd-charcoal">{story.revealTitle}</strong>
+          </p>
+        )}
 
         {tags.length > 0 && (
           <ul className="mt-3 flex flex-wrap gap-1.5">
@@ -146,26 +193,18 @@ function IncidentCard({
           </ul>
         )}
 
-        <div className="mt-4 flex flex-wrap items-center gap-3">
+        <div className="mt-auto flex flex-wrap items-center gap-3 pt-4">
           <Link
             href={`/senaryo/${scenario.slug}`}
-            className="sw-btn-primary inline-flex items-center gap-1.5"
+            aria-label={`${scenario.title}: ${timeTravelLabel(scenario.incident_date)}`}
+            className={`${isDone ? "sw-btn-ghost" : "sw-btn-primary"} inline-flex items-center gap-1.5`}
           >
             {timeTravelLabel(scenario.incident_date)}
             <ChevronRight size={16} strokeWidth={2} />
           </Link>
-
-          <span
-            className={`text-xs font-semibold ${
-              isDone ? "text-emerald-700" : "text-erd-gray"
-            }`}
-          >
-            {isDone ? "✓ Tamamlandı" : "○ Tamamlanmadı"}
-          </span>
-
           {entry && (
-            <span className="text-[11px] font-semibold tabular-nums text-erd-gray">
-              {entry.best_technical}/{entry.best_behavior}
+            <span className="text-xs font-semibold tabular-nums text-erd-gray">
+              En iyi: {entry.best_technical}/{entry.best_behavior}
             </span>
           )}
         </div>

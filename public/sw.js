@@ -5,7 +5,7 @@
  * registration.scope üzerinden türetilir.
  */
 
-const CACHE = "safewatch-v11";
+const CACHE = "safewatch-v12";
 
 function scoped(path) {
   const base = self.registration.scope.replace(/\/$/, "");
