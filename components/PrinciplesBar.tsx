@@ -32,7 +32,7 @@ export default function PrinciplesBar() {
               <span className="leading-tight">
                 <span
                   className={`block text-xs font-bold uppercase tracking-wide ${
-                    item.emphasize ? "text-erd-red" : "text-white"
+                    item.emphasize ? "text-[#ff8a80]" : "text-white"
                   }`}
                 >
                   {item.top}

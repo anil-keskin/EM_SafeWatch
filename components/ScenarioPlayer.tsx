@@ -585,7 +585,7 @@ export default function ScenarioPlayer({ slug }: { slug: string }) {
                 onFillTab={handleFillTab}
               />
 
-              <div className="sw-card sticky bottom-[calc(3.75rem+env(safe-area-inset-bottom))] z-20 flex flex-wrap items-center gap-2 p-2 shadow-lg sm:gap-3 sm:p-4 md:bottom-4">
+              <div className="sw-card sticky bottom-[calc(3.75rem+env(safe-area-inset-bottom))] z-20 flex flex-wrap items-center gap-2 p-2 shadow-lg sm:gap-3 sm:p-4 lg:bottom-4">
                 <div className={`min-w-0 flex-1 ${scorable ? "hidden sm:block" : ""}`}>
                   <p className="text-sm font-semibold text-erd-charcoal">
                     {!scorable

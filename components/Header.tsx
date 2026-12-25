@@ -77,7 +77,7 @@ export default function Header() {
       </Link>
 
       <div className="flex min-w-0 flex-1 items-stretch justify-between gap-2">
-        <nav className="hidden shrink-0 items-center gap-1 self-center px-3 md:flex" aria-label="Ana menü">
+        <nav className="hidden shrink-0 items-center gap-1 self-center px-3 lg:flex" aria-label="Ana menü">
           {NAV.map((item) => {
             const Icon = item.icon;
             const active = isActive(pathname, item.href);
@@ -117,7 +117,7 @@ export default function Header() {
         <div className="flex-1 md:hidden" />
 
         <nav
-          className="fixed inset-x-0 bottom-0 z-50 grid grid-cols-4 border-t border-white/10 bg-erd-charcoal pb-[env(safe-area-inset-bottom)] md:hidden"
+          className="fixed inset-x-0 bottom-0 z-50 grid grid-cols-4 border-t border-white/10 bg-erd-charcoal pb-[env(safe-area-inset-bottom)] lg:hidden"
           aria-label="Ana menü"
         >
           {NAV.map((item) => {

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import PageShell from "@/components/PageShell";
+import SceneBackdrop from "@/components/SceneBackdrop";
 import {
   RECOVERY_EVENT,
   finishRecovery,
@@ -43,6 +43,19 @@ function authErrorMessage(raw: string): string {
   if (m.includes("invalid api key") || m.includes("invalid jwt"))
     return "Uygulamanın bulut anahtarı geçersiz. Yöneticiye bildirin; girişsiz oynamaya devam edebilirsiniz.";
   return raw;
+}
+
+/** Ana sayfadaki gece sahnesinin devamı: form, tesisin önünde durur. */
+function AuthFrame({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="relative isolate flex min-h-[calc(100dvh-7.75rem)] items-center overflow-hidden bg-[#060a13] px-4 py-8 lg:min-h-[calc(100dvh-4.5rem)]">
+      <div className="absolute inset-0 -z-10" aria-hidden="true">
+        <SceneBackdrop zoneId="yuksek_firin" />
+        <div className="absolute inset-0 bg-[#060a13]/65" />
+      </div>
+      <div className="sw-rise w-full">{children}</div>
+    </div>
+  );
 }
 
 /**
@@ -94,7 +107,7 @@ export default function GirisPage() {
 
   if (!isSupabaseConfigured) {
     return (
-      <PageShell>
+      <AuthFrame>
       <div className="sw-card mx-auto max-w-md p-6 text-center">
         <h1 className="text-xl font-bold text-erd-charcoal">
           Giriş şu an devre dışı
@@ -113,7 +126,7 @@ export default function GirisPage() {
           Oynamaya Devam Et
         </Link>
       </div>
-      </PageShell>
+      </AuthFrame>
     );
   }
 
@@ -228,13 +241,13 @@ export default function GirisPage() {
   );
 
   return (
-    <PageShell>
+    <AuthFrame>
     <div className="mx-auto max-w-md space-y-4">
       <header>
-        <h1 className="text-2xl font-bold tracking-tight text-erd-charcoal">
+        <h1 className="text-3xl font-black tracking-tight text-white">
           Giriş
         </h1>
-        <p className="mt-1 text-sm text-erd-gray">
+        <p className="mt-1.5 text-sm leading-relaxed text-white/80">
           Giriş yapmak zorunlu değildir. Hesap açarsanız ilerlemeniz
           cihazlar arasında taşınır.
         </p>
@@ -287,7 +300,7 @@ export default function GirisPage() {
 
           {mode !== "yeni" && (
             <label className="block">
-              <span className="text-xs font-semibold uppercase tracking-wide text-erd-gray">
+              <span className="text-sm font-semibold text-erd-charcoal">
                 E-posta
               </span>
               <input
@@ -296,14 +309,14 @@ export default function GirisPage() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 autoComplete="email"
-                className="mt-1 w-full rounded-xl border border-erd-line px-3.5 py-2.5 text-sm outline-none focus:border-erd-red/50"
+                className="mt-1 w-full rounded-xl border border-erd-line px-3.5 py-2.5 text-base outline-none focus:border-erd-red focus:ring-2 focus:ring-erd-red/25"
               />
             </label>
           )}
 
           {mode !== "unuttum" && (
             <label className="block">
-              <span className="text-xs font-semibold uppercase tracking-wide text-erd-gray">
+              <span className="text-sm font-semibold text-erd-charcoal">
                 Parola
               </span>
               <input
@@ -315,7 +328,7 @@ export default function GirisPage() {
                 autoComplete={
                   mode === "giris" ? "current-password" : "new-password"
                 }
-                className="mt-1 w-full rounded-xl border border-erd-line px-3.5 py-2.5 text-sm outline-none focus:border-erd-red/50"
+                className="mt-1 w-full rounded-xl border border-erd-line px-3.5 py-2.5 text-base outline-none focus:border-erd-red focus:ring-2 focus:ring-erd-red/25"
               />
             </label>
           )}
@@ -336,7 +349,7 @@ export default function GirisPage() {
             <button
               type="button"
               onClick={() => changeMode(mode === "giris" ? "unuttum" : "giris")}
-              className="block w-full text-center text-xs font-medium text-erd-gray underline underline-offset-2"
+              className="block min-h-11 w-full text-center text-sm font-medium text-erd-gray underline underline-offset-2"
             >
               {mode === "giris" ? "Parolamı unuttum" : "Girişe dön"}
             </button>
@@ -344,13 +357,13 @@ export default function GirisPage() {
 
           <Link
             href="/saha"
-            className="block text-center text-xs font-medium text-erd-gray underline underline-offset-2"
+            className="flex min-h-11 items-center justify-center text-sm font-medium text-erd-gray underline underline-offset-2"
           >
             Girişsiz devam et
           </Link>
         </form>
       )}
     </div>
-    </PageShell>
+    </AuthFrame>
   );
 }
