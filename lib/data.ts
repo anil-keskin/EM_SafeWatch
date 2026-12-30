@@ -5,6 +5,8 @@ import { getSupabase, isSupabaseConfigured } from "@/lib/supabase/client";
 import { EQUIPMENT_WHY_SELECT } from "@/content/card-hints";
 import { riskLayerFor } from "@/lib/equipment-layers";
 import { applyOperatorAuthority } from "@/lib/action-authority";
+import { applyContentFixes } from "@/lib/content-fixes";
+import { isHelmet } from "@/lib/equipment-families";
 import { applyLayerConsistency } from "@/lib/ppe-consistency";
 import { isPublished, isTimeMachine } from "@/lib/incident";
 import { ZONES } from "@/content/zones";
@@ -71,7 +73,7 @@ function normalizeScenario(
   const slug = row.slug?.trim();
   if (!slug) return null;
   return applyOperatorAuthority(
-    applyLayerConsistency({
+    applyLayerConsistency(applyContentFixes({
       slug,
       zone_id: row.zone_id ?? "",
       order_index: Number(row.order_index) || 0,
@@ -96,7 +98,7 @@ function normalizeScenario(
       incident_lesson: asText(row.incident_lesson),
       is_published: row.is_published !== false,
       id: row.id,
-    })
+    }))
   );
 }
 
@@ -152,6 +154,9 @@ function mergeScenarios(remote: Scenario[], local: Scenario[]): Scenario[] {
 function normalizeEquipment(row: Partial<EquipmentItem> & { id?: string }): EquipmentItem | null {
   const code = (row.code ?? "").trim();
   if (!code) return null;
+  // Baret kartlarının adı, sırası ve metni saha standardıyla birlikte kodda tutulur.
+  const local = isHelmet(code) ? EQUIPMENT_ITEMS.find((e) => e.code === code) : undefined;
+  if (local) return { ...local, why_select: EQUIPMENT_WHY_SELECT[code] };
   return {
     code,
     name: row.name ?? code,
@@ -161,7 +166,7 @@ function normalizeEquipment(row: Partial<EquipmentItem> & { id?: string }): Equi
     used_by: row.used_by ?? "hepsi",
     not_for: row.not_for ?? "",
     why_select:
-      (row.why_select ?? "").trim() || EQUIPMENT_WHY_SELECT[code] || "",
+      EQUIPMENT_WHY_SELECT[code] || (row.why_select ?? "").trim(),
     risk_layer: row.risk_layer === "ise_ozgu" ? "ise_ozgu" : riskLayerFor(code),
     icon: row.icon ?? "",
     order_index: Number(row.order_index) || 0,

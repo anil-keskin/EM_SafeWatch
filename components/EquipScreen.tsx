@@ -20,11 +20,25 @@ const SHORT: Record<string, string> = {
 
 export type EquipMode = "self" | "contractor" | "operator";
 
-const MODE_TEXT: Record<EquipMode, { pickVerb: string; done: string; zoneHint: string }> = {
-  self: { pickVerb: "Tak", done: "Takıldı", zoneHint: "Bu bölge için ne takarsınız?" },
-  contractor: { pickVerb: "Eksik", done: "Eksik", zoneHint: "Bu bölgede eksik ya da uygun olmayan var mı?" },
-  operator: { pickVerb: "Eksik", done: "Eksik", zoneHint: "İşletme personelinde bu bölgede eksik var mı?" },
+/** Her grubun sorusu kendi işine göre sorulur: belge takılmaz, kontrol edilir. */
+const SELF_TEXT: Record<string, { ask: string; need: string; none: string }> = {
+  giyim: { ask: "Bu bölge için ne takar ya da giyersiniz?", need: "Takmanız gereken: ", none: "Bu görevde bu bölge için bir şey takmanız gerekmiyor." },
+  olcum: { ask: "Yanınıza hangi cihazı alırsınız?", need: "Yanınıza almanız gereken: ", none: "Bu görevde yanınıza cihaz almanız gerekmiyor." },
+  alan: { ask: "Hangi alan tedbirini ararsınız?", need: "Aramanız gereken tedbir: ", none: "Bu görevde sizin arayacağınız ek bir alan tedbiri yok." },
+  dokuman: { ask: "Hangi belgeyi kontrol edersiniz?", need: "Kontrol etmeniz gereken: ", none: "Bu görevde sizin kontrol edeceğiniz bir belge yok." },
 };
+const selfText = (categoryId: string) => SELF_TEXT[categoryId] ?? SELF_TEXT.giyim;
+
+const GAP_ASK: Record<string, string> = {
+  olcum: "Yanında olması gereken cihaz eksik mi?",
+  alan: "Bu işte eksik bir alan tedbiri var mı?",
+  dokuman: "Eksik ya da geçersiz bir belge var mı?",
+};
+const gapAsk = (mode: EquipMode, categoryId: string) =>
+  GAP_ASK[categoryId] ??
+  (mode === "operator"
+    ? "İşletme personelinde bu bölgede eksik var mı?"
+    : "Bu bölgede eksik ya da uygun olmayan var mı?");
 
 /**
  * Karakter ekipman ekranı (rol yapma oyunlarındaki "envanter" düzeni).
@@ -67,7 +81,6 @@ export default function EquipScreen({
   const [openInfo, setOpenInfo] = useState<string | null>(null);
   const selectedSet = new Set(selected);
   const wornSet = new Set(worn);
-  const text = MODE_TEXT[mode];
   const assistTab = mode === "operator" ? null : mode;
 
   const catItems = (id: string) =>
@@ -156,7 +169,7 @@ export default function EquipScreen({
                 <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-erd-gray">
                   {activeIndex + 1}/{cats.length} · {activeCat?.name}
                 </p>
-                <p className="text-sm font-bold text-erd-charcoal">{text.zoneHint}</p>
+                <p className="text-sm font-bold text-erd-charcoal">{mode === "self" ? selfText(active).ask : gapAsk(mode, active)}</p>
               </div>
               <div className="flex items-center gap-1.5">
                 {assistTab && onFillScope && (
@@ -165,9 +178,9 @@ export default function EquipScreen({
                     onClick={() => onFillScope(active)}
                     disabled={scopeHelpUsed && scopeSolved}
                     className="inline-flex min-h-10 items-center gap-1 rounded-lg border border-dashed border-amber-400 bg-amber-50 px-3 py-1.5 text-xs font-semibold text-amber-800 transition-colors hover:bg-amber-100 disabled:cursor-not-allowed disabled:opacity-40"
-                    title="Bu bölgenin doğrusunu gösterir"
+                    title="Bu grubun doğrusunu gösterir"
                   >
-                    <Lightbulb size={13} /> Bu bölgeyi göster {scopeHelpUsed ? "" : `−${SOLUTION_CATEGORY_PENALTY}`}
+                    <Lightbulb size={13} /> Bu grubu göster {scopeHelpUsed ? "" : `−${SOLUTION_CATEGORY_PENALTY}`}
                   </button>
                 )}
                 {activeIndex < cats.length - 1 && (
@@ -176,7 +189,7 @@ export default function EquipScreen({
                     onClick={() => pickZone(cats[activeIndex + 1].id)}
                     className="min-h-10 rounded-lg bg-erd-charcoal px-3 py-1.5 text-xs font-semibold text-white hover:bg-black"
                   >
-                    Sonraki bölge →
+                    Sonraki grup →
                   </button>
                 )}
               </div>
@@ -186,13 +199,13 @@ export default function EquipScreen({
               <p className="sw-rise mb-3 rounded-xl border-l-4 border-amber-400 bg-amber-50 px-3 py-2 text-xs leading-snug text-amber-900" role="status">
                 {helpedNames.length > 0 ? (
                   <>
-                    <strong>{mode === "self" ? "Bu bölgede takmanız gereken: " : "Bu bölgede eksik olan: "}</strong>
+                    <strong>{mode === "self" ? selfText(active).need : "Eksik olan: "}</strong>
                     {helpedNames.join(", ")}
                   </>
                 ) : mode === "self" ? (
-                  "Bu görev için bu bölgede takmanız gereken bir şey yok."
+                  selfText(active).none
                 ) : (
-                  "Bu bölgede eksik yok; boş bırakmak doğru."
+                  "Burada eksik yok; boş bırakmak doğru."
                 )}
               </p>
             )}
@@ -242,7 +255,7 @@ export default function EquipScreen({
                             {item.standard}
                           </span>
                         )}
-                        {mode === "self" && (
+                        {mode === "self" && !["alan", "dokuman"].includes(item.category_id) && (
                           <span className="rounded-md bg-erd-charcoal/5 px-1.5 py-0.5 text-[10px] text-erd-gray">
                             {riskLayerLabel(riskLayerFor(item.code, requiredSelf))}
                           </span>
@@ -275,14 +288,40 @@ export default function EquipScreen({
               })}
             </div>
             {visible.length === 0 && (
-              <p className="py-6 text-center text-sm text-erd-gray">Bu bölgede kart yok.</p>
+              <p className="py-6 text-center text-sm text-erd-gray">Bu grupta kart yok.</p>
             )}
           </div>
+
+          {/* Bütün seçimler: karakterde çizilemeyen tedbir ve belgeler de burada görünür. */}
+          {selected.length > 0 && (
+            <div className="col-span-2 min-w-0 rounded-2xl border border-erd-line bg-white p-3 @3xl:col-span-1 @3xl:col-start-2" data-testid="secilenler">
+              <p className="text-xs font-bold text-erd-charcoal">
+                {mode === "self" ? "Seçtikleriniz" : "Eksik dedikleriniz"} ({selected.length})
+              </p>
+              <ul className="mt-2 flex flex-wrap gap-1.5">
+                {cats.flatMap((c) => catItems(c.id)).filter((i) => selectedSet.has(i.code)).map((i) => (
+                  <li key={i.code}>
+                    <button
+                      type="button"
+                      onClick={() => pickZone(i.category_id)}
+                      className={`min-h-9 rounded-lg border px-2 py-1 text-left text-xs font-semibold ${
+                        mode === "self"
+                          ? "border-emerald-200 bg-emerald-50 text-emerald-900"
+                          : "border-red-200 bg-red-50 text-erd-red"
+                      }`}
+                    >
+                      {i.name}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
 
           {assistTab && onFillAll && (
             <div className="col-span-2 flex flex-wrap items-center justify-between gap-2 text-[11px] text-erd-gray @3xl:col-span-1 @3xl:col-start-2">
               <span>
-                {selected.length} {mode === "self" ? "donanım seçildi" : "eksik işaretlendi"} · (i) açıklamaları puan düşürmez
+                {selected.length} {mode === "self" ? "kart seçildi" : "eksik işaretlendi"} · (i) açıklamaları puan düşürmez
               </span>
               <button
                 type="button"

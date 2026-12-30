@@ -81,6 +81,7 @@ export const PROTECTION_SLOTS: readonly (readonly string[])[] = [
   ["kulak_tikaci", "kulaklik_en352"],
   ["gaz_dedektoru_co", "gaz_dedektoru_4li"],
   ["ayakkabi_s3", "cizme_isi_hi3"],
+  ["eldiven_mekanik", "eldiven_isi", "eldiven_kaynak", "eldiven_kimyasal"],
   ["kacis_maskesi_co", "temiz_hava_solunum"],
   ["toz_maskesi_ffp3", "yarim_yuz_maske", "temiz_hava_solunum"],
   ["standart_is_kiyafeti", "fr_kiyafet", "aluminize_giysi"],

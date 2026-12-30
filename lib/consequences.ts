@@ -118,8 +118,15 @@ export function consequenceChain(
     links.push({
       kind: "kacti",
       layer: "self",
-      title: `Kendinizde eksik: ${name(code)}`,
-      outcome: `Denetleyen olarak siz maruz kalırsınız: ${outcomeOf(code)}.`,
+      ...(["alan", "dokuman"].includes(byCode.get(code)?.category_id ?? "")
+        ? {
+            title: `Hazırlıkta atlanan: ${name(code)}`,
+            outcome: `Olası sonuç: ${outcomeOf(code)}.`,
+          }
+        : {
+            title: `Kendinizde eksik: ${name(code)}`,
+            outcome: `Denetleyen olarak siz maruz kalırsınız: ${outcomeOf(code)}.`,
+          }),
     });
   }
   for (const code of s.contractor.misses) {

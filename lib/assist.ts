@@ -237,13 +237,13 @@ export function equipmentAssistNote(input: {
   if (penalty <= 0) return null;
 
   if (indirectFullAssist) {
-    return "Bütün bölgelerde “Bu bölgeyi göster” yardımını kullandığınız için bu bölüm “Tümünü göster” düzeyinde yardım sayıldı.";
+    return "Bütün gruplarda “Bu grubu göster” yardımını kullandığınız için bu bölüm “Tümünü göster” düzeyinde yardım sayıldı.";
   }
 
   if (liveManualCount > 0 && takCount > 0) {
     const card =
       liveManualCount === 1 ? "Bir ekipmanı" : `${liveManualCount} ekipmanı`;
-    return `${card} bağımsız seçtiniz; diğer ${takCount} bölgede “Bu bölgeyi göster” yardımından yararlandınız. Yardım etkisi ${penalty} puandır.`;
+    return `${card} bağımsız seçtiniz; diğer ${takCount} grupta “Bu grubu göster” yardımından yararlandınız. Yardım etkisi ${penalty} puandır.`;
   }
 
   if (allAssistUsed) {
@@ -251,7 +251,7 @@ export function equipmentAssistNote(input: {
   }
 
   if (takCount > 0) {
-    return `Donanım seçiminde ${takCount} bölgede “Bu bölgeyi göster” yardımını kullandınız. Teknik sonucunuza ${penalty} puanlık yardım etkisi uygulanmıştır.`;
+    return `Donanım seçiminde ${takCount} grupta “Bu grubu göster” yardımını kullandınız. Teknik sonucunuza ${penalty} puanlık yardım etkisi uygulanmıştır.`;
   }
 
   return null;

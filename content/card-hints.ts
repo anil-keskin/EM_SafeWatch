@@ -19,9 +19,9 @@ export const TAB_SELECT_CONTEXT: Record<DecisionTab, string> = {
 /** Ekipman / tedbir kartları: ne zaman seçilir. */
 export const EQUIPMENT_WHY_SELECT: Record<string, string> = {
   baret_en397:
-    "Sahaya çıkıyorsanız baş koruması seçin. Çene kayışlı baret de aynı ihtiyacı karşılar; ikisi de saha standardıdır.",
+    "Sahaya çıkıyorsanız baş koruması gerekir. Bu model kabul edilir, ama sahamızda çene bağlı baret kullanılır; önce onu tercih edin.",
   baret_jugular:
-    "Sahada baş koruması olarak endüstriyel baretle aynı aile. İskele ve eğilmede kayış baretin düşmesini önler; saha turunda da doğrudur.",
+    "Sahaya çıkan herkes için seçin; sahamızın standart baretidir. Çene bağı eğilirken ve yüksekte baretin düşmesini önler.",
   baret_en14052:
     "Yandan darbe veya yüksek darbe enerjisi varsa seçin. Rutin turda şart değildir; seçerseniz baş koruması yerine geçer.",
   gozluk_en166:
@@ -65,7 +65,7 @@ export const EQUIPMENT_WHY_SELECT: Record<string, string> = {
   kaynakci_onlugu:
     "Kaynak yapan kişide sıçrantı gövdeye geliyorsa seçin. Kaynak yapmayan kimse için seçmeyin.",
   antistatik_ex_kiyafet:
-    "Patlayıcı gaz/toz bölgesi (Ex) varsa seçin. Sıcak iş ısı koruması yerine geçmez.",
+    "Patlayıcı gaz/toz bölgesi (Ex) varsa seçin. Tek başına alev koruması sağlamaz; ikisi birden gerekiyorsa FR kartını da seçin. Sahada bu, iki özelliği taşıyan tek takımdır.",
   reflektorlu_yelek:
     "İş makinesi, vinç veya araç trafiği varsa seçin. Darbe veya ısıyı kesmez; görünürlük içindir.",
   kursun_onluk:
@@ -89,7 +89,7 @@ export const EQUIPMENT_WHY_SELECT: Record<string, string> = {
   telsiz_atex:
     "Ex bölgede haberleşme veya yalnız çalışma varsa seçin. Sertifikasız telefon/telsiz içeri sokulmaz.",
   kaynak_perdesi:
-    "Kaynak ekibi arkı ve sıçrantıyı çevreden izole etmiyorsa yüklenici eksiği olarak seçin. Gözlemci kendi üzerine perdesi takmaz; kaynakçının KKD'sinin yerine geçmez.",
+    "Kaynak ekibi arkı ve sıçrantıyı çevreden izole etmiyorsa yüklenici eksiği olarak seçin. Gözlemci kendi başına perde kurmaz; kaynakçının KKD'sinin yerine geçmez.",
   alan_bariyeri:
     "Yetkisiz giriş, düşme, radyografi veya sıcak iş çevreyi etkiliyorsa seçin. Şerit tek başına yetmez; giriş de kontrol edilmeli.",
   yangin_sondurucu:
@@ -127,7 +127,7 @@ export const ACTION_WHY_SELECT: Record<string, string> = {
   bildir_firma:
     "Yüklenicideki eksiği firmanın kendi saha sorumlusu giderecekse seçin. İşletme personeli için bu kartı kullanmayın.",
   bildir_isletme:
-    "Uygunsuzluk işletme personelindeyse seçin. KKD giydirmez, doğrudan talimat vermezsiniz; işletme sorumlusuna iletirsiniz.",
+    "Uygunsuzluk işletme personelindeyse ya da çözümü işletmeye bağlıysa (gaz, hat izolasyonu, enerji kesme, ortak alan) seçin. Doğrudan talimat vermez, işletme sorumlusuna iletirsiniz.",
   bildir_isg:
     "İşletme kaynaklı ciddi veya tekrarlayan risk tesis İSG'sini ilgilendiriyorsa seçin. Küçük yüklenici eksiğinde ilk adım bu değildir.",
   ekibi_cikar:

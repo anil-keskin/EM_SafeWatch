@@ -6,8 +6,8 @@ export const DECISION_TABS: Array<{
   label: string;
   short: string;
 }> = [
-  { id: "self", label: "Ben ne kullanmalıyım?", short: "Ben" },
-  { id: "contractor", label: "Yüklenici ne kullanmalı?", short: "Yüklenici" },
+  { id: "self", label: "Bana ne gerekli?", short: "Ben" },
+  { id: "contractor", label: "Yüklenicide ne eksik?", short: "Yüklenici" },
   { id: "operator", label: "İşletmede ne eksik?", short: "İşletme" },
   { id: "action", label: "Nasıl müdahale etmeliyim?", short: "Müdahale" },
 ];

@@ -34,6 +34,19 @@ export function isHelmet(code: string): boolean {
   return HELMETS.has(code);
 }
 
+/** Üst üste kullanılamayan kartlar: yenisi seçilince eskisi çıkar. */
+const ONE_AT_A_TIME: readonly (readonly string[])[] = [
+  EQUIPMENT_SUBSTITUTE_GROUPS[0],
+  ["ayakkabi_s3", "cizme_isi_hi3"],
+  ["eldiven_mekanik", "eldiven_isi", "eldiven_kaynak", "eldiven_kimyasal"],
+];
+
+/** `code` seçilince çıkarılması gereken, hâlihazırda seçili kartlar. */
+export function replacedBy(code: string, selected: readonly string[]): string[] {
+  const group = ONE_AT_A_TIME.find((g) => g.includes(code));
+  return group ? selected.filter((c) => c !== code && group.includes(c)) : [];
+}
+
 const GROUP_BY_CODE: Record<string, string> = {};
 for (const group of EQUIPMENT_SUBSTITUTE_GROUPS) {
   const id = group[0];

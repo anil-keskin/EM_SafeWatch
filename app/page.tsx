@@ -34,12 +34,12 @@ const METHODOLOGY: Array<{
 }> = [
   {
     id: "self",
-    title: "Ben ne kullanmalıyım?",
+    title: "Bana ne gerekli?",
     body: "Kendi KKD ve hazırlığını doğru seç.",
   },
   {
     id: "contractor",
-    title: "Yüklenici ne kullanmalı?",
+    title: "Yüklenicide ne eksik?",
     body: "Yüklenicinin eksiklerini belirle.",
   },
   {

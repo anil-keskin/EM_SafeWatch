@@ -260,8 +260,16 @@ export function evaluateScenario(
     [],
     wornBy("isletme")
   );
+  // Yüklenicide eksik varken firmaya haber vermek hiçbir senaryoda gereksiz
+  // sayılmaz; senaryo istemiyorsa puana etkisiz kalır.
+  const neutralFirmNotice =
+    scenario.contractor_gaps.length > 0 &&
+    !scenario.correct_actions.includes("bildir_firma") &&
+    !scenario.wrong_actions.includes("bildir_firma");
   const actionSection = scoreSection(
-    answers.action,
+    neutralFirmNotice
+      ? answers.action.filter((code) => code !== "bildir_firma")
+      : answers.action,
     scenario.correct_actions,
     scenario.wrong_actions
   );

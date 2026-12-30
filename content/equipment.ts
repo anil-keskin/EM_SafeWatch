@@ -23,29 +23,29 @@ const RAW_EQUIPMENT: Omit<EquipmentItem, "risk_layer">[] = [
   // --- Baş -----------------------------------------------------------------
   {
     code: "baret_en397",
-    name: "Endüstriyel Baret",
+    name: "Endüstriyel Baret (Çene Bağsız)",
     category_id: "bas",
     standard: "EN 397",
     description:
-      "Düşen cisim ve çarpma etkisine karşı temel baş koruması. Çene kayışlı baretle aynı saha ailesindendir.",
+      "Düşen cisim ve çarpma etkisine karşı temel baş koruması. Çene bağı yoktur; eğilince veya rüzgârda düşebilir.",
     used_by: "hepsi",
     not_for:
-      "Isı koruması sağlamaz. Çene kayışlı model bu kartın yerine geçer; olmaz demeyiz.",
+      "Isı koruması sağlamaz. Sahamızda çene bağlı baret kullanılır; bu model kabul edilir ama ilk tercih değildir.",
     icon: "⛑️",
-    order_index: 1,
+    order_index: 2,
   },
   {
     code: "baret_jugular",
-    name: "Çene Kayışlı Baret",
+    name: "Çene Bağlı Baret",
     category_id: "bas",
     standard: "EN 397 / EN 12492",
     description:
-      "Çene kayışlı saha bareti. Eğilme ve yüksekte baretin düşmesini önler; tesis standardı olarak da kullanılır.",
+      "Sahamızda kullanılan standart baret. Çene bağı eğilirken, yüksekte ve rüzgârda baretin düşmesini önler.",
     used_by: "hepsi",
     not_for:
-      "Tek başına ısı koruması sağlamaz. Endüstriyel baretle aynı baş koruma ailesindendir.",
+      "Tek başına ısı koruması sağlamaz. Çene bağı takılı değilse baret yerinde durmaz.",
     icon: "⛑️",
-    order_index: 2,
+    order_index: 1,
   },
   {
     code: "baret_en14052",

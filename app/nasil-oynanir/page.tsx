@@ -37,7 +37,7 @@ const RULES = [
   },
   {
     title: "Kart rehberi ve kademeli ipucu ayrıdır",
-    body: "Hazırlık panelindeki (i) hangi durumda seçeceğinizi anlatır, puanınızı düşürmez. “Bu bölgeyi göster” ve “Bu grubu göster” her kullanımda 1 puan, “Tümünü göster” o sekmede toplam 8 puan düşürür. Senaryo ipuçları 2 + 3 + 5 puandır; “Gerçek riskleri göster” ile birlikte risk yardımı en fazla 15 puan düşürür.",
+    body: "Hazırlık panelindeki (i) hangi durumda seçeceğinizi anlatır, puanınızı düşürmez. “Bu grubu göster” her kullanımda 1 puan, “Tümünü göster” o sekmede toplam 8 puan düşürür. Senaryo ipuçları 2 + 3 + 5 puandır; “Gerçek riskleri göster” ile birlikte risk yardımı en fazla 15 puan düşürür.",
   },
   {
     title: "Gereksiz KKD de bir uygunsuzluktur",

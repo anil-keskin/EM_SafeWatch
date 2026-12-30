@@ -52,16 +52,16 @@ const TAB_HELP: Record<DecisionTab, string> = {
 };
 
 const TAB_SHORT: Record<DecisionTab, string> = {
-  self: "Bu sahaya girerken SİZİN takmanız gerekenleri seçin. Karakterin vücuduna ya da bölgelere dokunun.",
+  self: "Bu sahaya girerken SİZE gerekenleri seçin: giyeceğiniz donanım, yanınıza alacağınız cihaz, alan tedbiri ve kontrol edeceğiniz belge.",
   contractor: "Müteahhit çalışanında EKSİK ya da uygun olmayanı işaretleyin. Mavi rozet: şu an üzerinde.",
   operator: "İşletme personelinde EKSİK olanları işaretleyin. Talimat vermezsiniz; tespit edip doğru kanala bildirirsiniz.",
   action: "Tespitlerinize göre atacağınız adımları seçin. Yetki sınırınızı unutmayın.",
 };
 
 const ASSIST_LINE: Record<DecisionTab, string | null> = {
-  self: "Karttaki (i) düğmesi puan düşürmez. “Bu bölgeyi göster” bölge başına 1 puan, “Tümünü göster” toplam 8 puan düşürür.",
+  self: "Karttaki (i) düğmesi puan düşürmez. “Bu grubu göster” grup başına 1 puan, “Tümünü göster” toplam 8 puan düşürür.",
   contractor:
-    "Karttaki (i) düğmesi puan düşürmez. “Bu bölgeyi göster” yüklenicideki eksiği işaretler (bölge başına 1 puan), “Tümünü göster” toplam 8 puan düşürür.",
+    "Karttaki (i) düğmesi puan düşürmez. “Bu grubu göster” yüklenicideki eksiği işaretler (grup başına 1 puan), “Tümünü göster” toplam 8 puan düşürür.",
   operator: null,
   action:
     "Karttaki (i) düğmesi puan düşürmez. “Bu grubu göster” grup başına 1 puan, “Tümünü göster” toplam 8 puan düşürür.",

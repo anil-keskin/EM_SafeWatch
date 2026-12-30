@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { clearDraft, loadDraft, saveDraft } from "@/lib/draft";
-import { isHelmet } from "@/lib/equipment-families";
+import { replacedBy } from "@/lib/equipment-families";
 import { ClipboardList, HardHat, MessagesSquare, TriangleAlert } from "lucide-react";
 import DialogueStage from "@/components/DialogueStage";
 import { buildDialogue, summarizeDialogue, type DialoguePick } from "@/lib/dialogue";
@@ -202,10 +202,10 @@ export default function ScenarioPlayer({ slug }: { slug: string }) {
       return;
     }
     const wasSelected = answers[tab].includes(code);
-    // Aynı anda tek baret takılır: yenisi eskisinin yerine geçer.
+    // Tek baret, tek ayakkabı, tek eldiven: yenisi eskisinin yerine geçer.
     const swapped =
-      tab === "self" && !wasSelected && isHelmet(code)
-        ? answers.self.filter(isHelmet)
+      tab === "self" && !wasSelected
+        ? replacedBy(code, answers.self)
         : [];
     setAnswers((prev) => ({
       ...prev,
